@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "pages:build": "npx @cloudflare/next-on-pages",
-    "preview": "npm run pages:build && wrangler pages dev .vercel/output/static",
-    "deploy": "npm run pages:build && wrangler pages deploy .vercel/output/static"
+    "preview": "bun run pages:build && wrangler pages dev .vercel/output/static",
+    "deploy": "bun run pages:build && wrangler pages deploy .vercel/output/static"
   },
   "dependencies": {
     "next": "14.1.0",
@@ -30,6 +30,6 @@
     "tailwindcss": "^3.3.0",
     "typescript": "^5",
     "vercel": "^33.5.3",
-    "wrangler": "^3.30.1"
+    "wrangler": "^3.31.0"
   }
 }

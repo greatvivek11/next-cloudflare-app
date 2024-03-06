@@ -1,4 +1,3 @@
-export const runtime = "edge"
 import { Customer, GetCustomers } from "./actions/customers";
 
 export default async function Home() {
