@@ -21,7 +21,7 @@ jobs:
       - name: Install
         run: npm install
       - name: Deploy Preview
-        if: ${{ contains(fromJson('["refs/heads/development"]'), github.ref) && github.event_name == 'pull_request' }}
+        if: ${{ ! contains(fromJson('["refs/heads/development"]'), github.ref) && github.event_name == 'pull_request' }}
         run: npm run deploy:preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
