@@ -1,5 +1,4 @@
 import { GetCustomers } from '@/app/actions/customers';
-import { getRequestContext } from '@cloudflare/next-on-pages';
 import { NextResponse, type NextRequest } from 'next/server';
 
 export const runtime = 'edge'

@@ -35,3 +35,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .wrangler
+bun.lockb
+schema.sql
+migrations/0000_initial_migration.sql
