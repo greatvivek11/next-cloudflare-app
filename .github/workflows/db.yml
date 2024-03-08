@@ -1,0 +1,37 @@
+name: DB migrations and seeding data
+on: 
+  push:
+      branches:
+        - main
+  pull_request:
+      branches:
+       - development
+    
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo github.ref
+        run: echo ${{github.ref}}
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install
+        run: npm install
+      - name: Apply migrations preview
+        if: ${{ ! contains(fromJson('["refs/heads/development"]'), github.ref) && github.event_name == 'pull_request' }}
+        run: npm run apply:preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Seed data preview
+        if: ${{ ! contains(fromJson('["refs/heads/development"]'), github.ref) && github.event_name == 'pull_request' }}
+        run: npm run seed:preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Apply migrations production
+        if: ${{ contains(fromJson('["refs/heads/main"]'), github.ref) && github.event_name == 'push' }}
+        run: npm run apply
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

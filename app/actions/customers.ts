@@ -1,4 +1,6 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
+import { drizzle } from 'drizzle-orm/d1';
+import { customers } from "../../db/schema";
 
 export interface Customer {
     CustomerId: number,
@@ -7,8 +9,7 @@ export interface Customer {
 }
 
 export const GetCustomers = async () => {
-    const {results} =  await getRequestContext().env.MY_DB
-        .prepare("SELECT * FROM Customers")
-        .all();
-        return results;
+    const db = drizzle(getRequestContext().env.MY_DB);
+    const result = await db.select().from(customers).all();
+    return result;
 }
