@@ -12,7 +12,7 @@
     "deploy": "npm run pages:build && wrangler pages deploy .vercel/output/static",
     "migrations": "drizzle-kit generate:sqlite --schema=./db/schema.ts",
     "apply:local": "npx wrangler d1 migrations apply db --local",
-    "apply:preview": "npx is-ci && npx wrangler d1 migrations apply db --preview",
+    "apply:preview": "echo yes | npx wrangler d1 migrations apply db --preview",
     "apply": "npx wrangler d1 migrations apply db",
     "seed:local": "npx wrangler d1 execute db --local --file=./db/dump.sql",
     "seed:preview": "npx wrangler d1 execute db --yes --preview --file=./db/dump.sql",
