@@ -11,15 +11,15 @@
     "preview": "npm run pages:build && wrangler pages dev .vercel/output/static",
     "deploy": "npm run pages:build && wrangler pages deploy .vercel/output/static",
     "migrations": "drizzle-kit generate:sqlite --schema=./db/schema.ts",
-    "apply:local": "npx wrangler d1 migrations apply db --yes --local",
-    "apply:preview": "npx wrangler d1 migrations apply db --yes --preview",
+    "apply:local": "npx wrangler d1 migrations apply db --local",
+    "apply:preview": "npx is-ci && npx wrangler d1 migrations apply db --preview",
     "apply": "npx wrangler d1 migrations apply db",
-    "seed:local":"npx wrangler d1 execute db --yes --local --file=./db/dump.sql",
-    "seed:preview":"npx wrangler d1 execute db --yes --preview --file=./db/dump.sql",
-    "query:local":"npx wrangler d1 execute db --yes --local --command \"select * from users;\"",
-    "query:preview":"npx wrangler d1 execute db --yes --preview --command \"select * from users;\"",
-    "query":"npx wrangler d1 execute db --yes --command \"select * from users;\"",
-    "tables":"npx wrangler d1 execute db --yes --command \"pragma table_list;\""
+    "seed:local": "npx wrangler d1 execute db --local --file=./db/dump.sql",
+    "seed:preview": "npx wrangler d1 execute db --yes --preview --file=./db/dump.sql",
+    "query:local": "npx wrangler d1 execute db --local --command \"select * from users;\"",
+    "query:preview": "npx wrangler d1 execute db --preview --command \"select * from users;\"",
+    "query": "npx wrangler d1 execute db --command \"select * from users;\"",
+    "tables": "npx wrangler d1 execute db --command \"pragma table_list;\""
   },
   "dependencies": {
     "drizzle-orm": "^0.29.5",
@@ -42,6 +42,7 @@
     "tailwindcss": "^3.3.0",
     "typescript": "^5",
     "vercel": "^33.5.3",
-    "wrangler": "^3.32.0"
+    "wrangler": "^3.32.0",
+    "is-ci": "^3.0.1"
   }
 }
