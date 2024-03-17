@@ -6,6 +6,7 @@ export default async function Home() {
       <h1>My Cloudflare NextJs App</h1>
       <Link href={"/customers"} className="text-xl text-white hover:underline hover:text-black">Customers</Link>
       <Link href={"/users"} className="text-xl text-white hover:underline hover:text-black">Users</Link>
+      {process.env.TEST}
     </div>
   );
 }
