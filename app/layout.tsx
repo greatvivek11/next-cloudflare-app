@@ -16,7 +16,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <div className="h-screen bg-gradient-to-b from-blue-300 via-pink-300 to-fuchsia-300">
+          {children}
+        </div>
+      </body>
     </html>
   );
 }
