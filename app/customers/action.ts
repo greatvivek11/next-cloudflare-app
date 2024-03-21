@@ -14,7 +14,7 @@ export interface ActionResponse{
     message: string
 }
 
-const customers_table_schema = process.env.ENV === 'development' ? customers_dev : customers;
+const customers_table_schema = process.env.ENV === 'DEV' ? customers_dev : customers;
 
 export const GetCustomers = async (keyword?: string) => {
     const db = drizzle(getRequestContext().env.MY_DB);

@@ -13,6 +13,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Echo github.base_ref
+        run: echo ${{github.base_ref}}
+      - name: Echo github.head_ref
+        run: echo ${{github.head_ref}}
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install
@@ -29,9 +33,10 @@ jobs:
       contents: read
       deployments: write
     name: Deploy to Cloudflare Pages
+    depends_on: build
     steps:
       - name: Update .env file
-        if: ${{ contains(fromJson('["refs/heads/development"]'), github.ref) }}
+        if: ${{ github.base_ref == 'development' }}
         run: echo ENV=DEV | tee -a .env
       - name: Deploy
         run: npm run deploy
