@@ -1,6 +1,6 @@
 import { MdEdit } from 'react-icons/md'
-import { Cookie_EditCustomer } from '../constants';
-import { SetCookie } from '../customers/state';
+import { SetCookie } from '../state';
+import { Cookie_EditCustomer } from '@/app/constants';
 
 function EditButton({ CustomerId} : { CustomerId: number }) {
     const action = async (formData: FormData) => {

@@ -11,3 +11,9 @@ export const customers = sqliteTable('customers', {
     CompanyName: text('CompanyName').notNull().unique(),
     ContactName: text('ContactName'),
 });
+
+export const customers_dev = sqliteTable('customers_dev', {
+    CustomerId: integer('CustomerId', { mode: 'number' }).primaryKey({ autoIncrement: true }).notNull(),
+    CompanyName: text('CompanyName').notNull().unique(),
+    ContactName: text('ContactName'),
+});

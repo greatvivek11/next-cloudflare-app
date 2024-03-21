@@ -4,7 +4,7 @@ import { eq, like } from "drizzle-orm";
 import { drizzle } from 'drizzle-orm/d1';
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { customers } from "../../db/schema";
+import { customers, customers_dev } from "../../db/schema";
 import { Cookie_AddedCustomerResponse, Route_Customers } from "../constants";
 import { Customer } from "./model";
 import { SetCookie } from "./state";
@@ -14,6 +14,8 @@ export interface ActionResponse{
     message: string
 }
 
+const customers_table_schema = process.env.ENV === 'development' ? customers_dev : customers;
+
 export const GetCustomers = async (keyword?: string) => {
     const db = drizzle(getRequestContext().env.MY_DB);
     try {
@@ -21,7 +23,7 @@ export const GetCustomers = async (keyword?: string) => {
             const result = await db.select().from(customers).where(like(customers.ContactName, `%${keyword}%`));
             return result as unknown as Customer[];
         }
-        const result = await db.select().from(customers).all();
+        const result = await db.select().from(customers_table_schema).all();
         return result as unknown as Customer[];   
     } catch (error) {
         console.error(error);
@@ -46,7 +48,7 @@ export const AddCustomer = async (formData: FormData) => {
     const db = drizzle(getRequestContext().env.MY_DB);
 
     try {
-        await db.insert(customers)
+        await db.insert(customers_table_schema)
             .values({
                 CompanyName: data.CompanyName,
                 ContactName: data.ContactName
@@ -89,7 +91,7 @@ export const UpdateCustomer = async (formData: FormData) => {
     const db = drizzle(getRequestContext().env.MY_DB);
 
     try {
-        await db.update(customers)
+        await db.update(customers_table_schema)
             .set({
                 CompanyName: data.CompanyName,
                 ContactName: data.ContactName
@@ -120,7 +122,7 @@ export const DeleteCustomer = async (formData: FormData) => {
     const db = drizzle(getRequestContext().env.MY_DB);
 
     try {
-        await db.delete(customers)
+        await db.delete(customers_table_schema)
             .where(eq(customers.CustomerId, data.CustomerId as number))
             .run();
         revalidatePath(Route_Customers);

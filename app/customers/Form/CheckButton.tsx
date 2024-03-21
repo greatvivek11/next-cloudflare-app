@@ -1,8 +1,8 @@
 import { MdCheck } from 'react-icons/md';
-import { UpdateCustomer } from '../customers/action';
-import { Customer } from '../customers/model';
-import { DeleteCookie, SetCookie } from '../customers/state';
-import { Cookie_Customer, Cookie_EditCustomer } from '../constants';
+import { UpdateCustomer } from '../action';
+import { Customer } from '../model';
+import { DeleteCookie, SetCookie } from '../state';
+import { Cookie_Customer, Cookie_EditCustomer } from '../../constants';
 import { cookies } from 'next/headers';
 
 function CheckButton({CustomerId}: {CustomerId: number}) {

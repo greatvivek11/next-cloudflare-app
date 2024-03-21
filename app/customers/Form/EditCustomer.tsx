@@ -1,10 +1,10 @@
 import { Cookie_EditCustomer } from "@/app/constants";
-import CheckButton from "@/app/ui/CheckButton";
-import DeleteButton from "@/app/ui/DeleteButton";
-import EditButton from "@/app/ui/EditButton";
+import CheckButton from "@/app/customers/Form/CheckButton";
 import { Customer } from "../model";
 import { GetCookie } from "../state";
 import UpdateCustomerDetails from "./UpdateCustomerDetails";
+import DeleteButton from "./DeleteButton";
+import EditButton from "./EditButton";
 
 export const EditCustomer = async ({ customer }: { customer: Customer }) => {
     const edit = await GetCookie(Cookie_EditCustomer);

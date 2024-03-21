@@ -12,5 +12,5 @@ CREATE TABLE IF NOT EXISTS `users` (
 	`email` text
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `customers_CompanyName_unique` ON `customers` (`CompanyName`);--> statement-breakpoint
-CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);
+CREATE UNIQUE INDEX IF NOT EXISTS `customers_CompanyName_unique` ON `customers` (`CompanyName`);--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS `users_email_unique` ON `users` (`email`);

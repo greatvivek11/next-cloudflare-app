@@ -1,5 +1,5 @@
 import { MdDelete } from 'react-icons/md'
-import { DeleteCustomer } from '../customers/action'
+import { DeleteCustomer } from '../action'
 
 function DeleteButton({ CustomerId }: { CustomerId: number }) {
     return (
