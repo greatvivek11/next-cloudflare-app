@@ -29,11 +29,11 @@ jobs:
       #   run: npm run test
   deploy:
     runs-on: ubuntu-latest
+    needs: build
     permissions:
       contents: read
       deployments: write
     name: Deploy to Cloudflare Pages
-    depends_on: build
     steps:
       - name: Update .env file
         if: ${{ github.base_ref == 'development' }}
