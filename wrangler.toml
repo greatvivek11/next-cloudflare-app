@@ -3,12 +3,6 @@ compatibility_date = "2024-02-23"
 node_compat = true
 compatibility_flags = ["nodejs_compat"]
 
-[[d1_databases]]
-binding = "MY_DB"
-database_name = "db"
-database_id = "d1b14b89-9c55-4a94-b3e7-39e260f101f9"
-preview_database_id = "b94ffdcb-1f5e-462a-badc-22fb4e7c1b2b" # for local development replace with "MY_DB"; PREVIEW=b94ffdcb-1f5e-462a-badc-22fb4e7c1b2b
-migrations_dir="drizzle"
 
 # Variable bindings. These are arbitrary, plaintext strings (similar to environment variables)
 # Note: Use secrets to store sensitive data.

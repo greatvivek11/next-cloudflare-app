@@ -1,11 +1,14 @@
 name: DB migrations and seeding data
 on: 
-  push:
-      branches:
-        - main
-  pull_request:
-      branches:
-       - development
+  workflow_run:
+    workflows: ["CI-CD"]
+    branches: [development, main, preview, alpha, beta, 'release/**', 'bug/**', 'feature/**']
+    types:
+      - completed
+env:
+  DEV: dev
+  PREVIEW: preview
+  PROD: prod
     
 jobs:
   migrations:
@@ -15,21 +18,21 @@ jobs:
         uses: actions/checkout@v4
       - name: Install
         run: npm install
-      - name: Apply migrations preview
-        if: ${{ ! contains(fromJson('["refs/heads/development"]'), github.ref) && github.event_name == 'pull_request' }}
-        run: npm run apply:preview
+      - name: Apply migrations and seed dev
+        if: ${{ contains('development',github.base_ref) || contains('feature',github.base_ref) || contains('bug',github.base_ref) }}
+        run: npm run migrations && npm run seed
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Seed data preview
-        if: ${{ ! contains(fromJson('["refs/heads/development"]'), github.ref) && github.event_name == 'pull_request' }}
-        run: npm run seed:preview
+          TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
+      - name: Apply migrations and seed preview
+        if: ${{ contains('[preview, alpha, beta]',github.base_ref) || contains('release',github.base_ref)}}
+        run: npm run migrations && npm run seed
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Apply migrations production
-        if: ${{ contains(fromJson('["refs/heads/main"]'), github.ref) && github.event_name == 'push' }}
-        run: npm run apply
+          TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
+      - name: Apply migrations prod
+        if: ${{ contains('main',github.base_ref)}}
+        run: npm run migrations
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
