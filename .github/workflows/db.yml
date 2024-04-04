@@ -18,23 +18,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install
-        run: npm install
-      - name: Apply migrations and seed dev
-        if: ${{ contains('development',github.base_ref) || contains('feature',github.base_ref) || contains('bug',github.base_ref) }}
+      - name: Apply migrations and seed DEV
+        if: contains('[development, feature/**, bug/**]',github.ref)
         run: npm run migrations && npm run seed
         env:
-          TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.app
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
-      - name: Apply migrations and seed preview
-        if: ${{ contains('[preview, alpha, beta]',github.base_ref) || contains('release',github.base_ref)}}
+      - name: Apply migrations and seed PREVIEW
+        if: contains('[preview, alpha, beta, release/**]',github.ref)
         run: npm run migrations && npm run seed
         env:
-          TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.app
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
-      - name: Apply migrations prod
-        if: ${{ contains('main',github.base_ref)}}
+      - name: Apply migrations PROD
+        if: contains('main',github.ref)
         run: npm run migrations
         env:
-          TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.app
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
