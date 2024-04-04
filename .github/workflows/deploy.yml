@@ -75,13 +75,13 @@ jobs:
     - name: Display structure of downloaded files
       run: ls -R build
     - name: Deploy to PREVIEW environment on open PR commits
-      if: ! contains('main',github.base_ref) && github.event_name == 'pull_request' && github.event.action == 'opened'
+      if: contains('[preview, alpha, beta, release/**, development]',github.base_ref)
       run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message ${{github.event.pull_request.commits.head.message}}
     - name: Deploy to PREVIEW environment on push
-      if: ! contains('main',github.base_ref) && github.event_name == 'push'
-      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.base_ref}} --commit-hash ${{github.sha}} --commit-message ${{github.event.head_commit.message}}
+      if: ${{! contains('main',github.ref_name) && github.event_name == 'push'}}
+      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.ref_name}} --commit-hash ${{github.sha}} --commit-message ${{github.event.head_commit.message}}
     - name: Deploy to PROD environment
-      if: contains('main',github.base_ref)
+      if: contains('main',github.ref_name) && github.event_name == 'push'
       run: npx wrangler pages deploy build --project-name next-cloudflare-app --commit-hash ${{github.event.pull_request.head.sha}} --commit-message ${{github.event.head_commit.message}}
   bump-version:
     name: Bump Version workflow
