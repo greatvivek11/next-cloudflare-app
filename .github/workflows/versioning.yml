@@ -3,7 +3,7 @@ name: 'Bump Version'
 on:
   workflow_run:
     workflows: ["CI-CD"]
-    branches: [development, preview, alpha, beta, 'release/**']
+    branches: [development]
     types: 
       - completed
   workflow_call:
@@ -16,7 +16,7 @@ jobs:
       contents: write
     steps:
       - name: 'Checkout source code'
-        uses: 'actions/checkout@v2'
+        uses: 'actions/checkout@v4'
         with:
           ref: ${{ github.ref }}
       - name: 'cat package.json'
