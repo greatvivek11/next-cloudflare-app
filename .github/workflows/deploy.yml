@@ -29,13 +29,22 @@ jobs:
         run: echo "VERSION=$(node -p "require('./package.json').version")" | tee .env
       - name: Update .env file for DEV env
         if: ${{ contains('development',github.base_ref) || contains('feature',github.base_ref) || contains('bug',github.base_ref) }}
-        run: echo $'\nENV=${{env.DEV}}\nTURSO_CONNECTION_URL=libsql://${{env.DEV}}-${{ github.repository_owner_id }}.turso.app\nTURSO_AUTH_TOKEN=${{secrets.TURSO_AUTH_TOKEN_DEV}}' | tee -a .env
+        run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
+          TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner_id }}.turso.app
       - name: Update .env file for PREVIEW env
         if: ${{ contains('[preview, alpha, beta]',github.base_ref) || contains('release',github.base_ref)}}
-        run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=libsql://${{env.PREVIEW}}-${{ github.repository_owner_id }}.turso.app\nTURSO_AUTH_TOKEN=${{secrets.TURSO_AUTH_TOKEN_PREVIEW}}' | tee -a .env
+        run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
+          TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner_id }}.turso.app
       - name: Update .env file for PROD env
         if: ${{ contains('main',github.base_ref)}}
-        run: echo $'\nENV=${{env.PROD}}\nTURSO_CONNECTION_URL=libsql://${{env.PROD}}-${{ github.repository_owner_id }}.turso.app\nTURSO_AUTH_TOKEN=${{secrets.TURSO_AUTH_TOKEN_PROD}}' | tee -a .env
+        run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
+        env:
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
+          TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner_id }}.turso.app
       - name: Validate .env file
         run: cat .env
       - name: Build
