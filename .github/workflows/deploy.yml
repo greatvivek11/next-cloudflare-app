@@ -18,9 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Echo github.base_ref
-        run: echo ${{github.base_ref}}
-      - name: Echo github.head_ref
+        run: echo ${{github.base_ref}}  # against which the PR is raised - e.g., development
+      - name: Echo github.head_ref # for the PR - e.g., feature/*
         run: echo ${{github.head_ref}}
+      - name: Current Working directory in bash
+        run: pwd
+      - name: Current Working directory GHA
+        run: ${{github.workspace}}
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install
@@ -29,26 +33,28 @@ jobs:
         run: echo "VERSION=$(node -p "require('./package.json').version")" | tee .env
       - name: Update .env file for DEV env
         if: ${{ contains('development',github.base_ref) || contains('feature',github.base_ref) || contains('bug',github.base_ref) }}
-        run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
+        run: echo $'\nENV=${{env.DEV}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
-          TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.app
       - name: Update .env file for PREVIEW env
         if: ${{ contains('[preview, alpha, beta]',github.base_ref) || contains('release',github.base_ref)}}
         run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
-          TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.app
       - name: Update .env file for PROD env
         if: ${{ contains('main',github.base_ref)}}
-        run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
+        run: echo $'\nENV=${{env.PROD}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
-          TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner_id }}.turso.app
+          TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.app
       - name: Validate .env file
         run: cat .env
       - name: Build
         run: npm run pages:build
+      - name: List directories
+        run: ls -la
       # - name: Test
       #   run: npm run test
   deploy:
