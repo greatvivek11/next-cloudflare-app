@@ -67,6 +67,8 @@ jobs:
   bump-version:
     name: Bump Version workflow
     needs: deploy
+    permissions:
+      contents: write
     uses: ./.github/workflows/versioning.yml
   migrations:
     name: DB migrations and seeding data
