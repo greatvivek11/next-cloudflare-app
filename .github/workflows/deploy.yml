@@ -2,12 +2,9 @@ name: CI-CD
 
 on:
   push:
-    branches:
-      - main
-      - development
+    branches: ['main', 'development']
   pull_request:
-    branches:
-      - development
+    branches: ['preview', alpha, beta, release/**, development]
 env:
   DEV: dev
   PREVIEW: preview
@@ -17,10 +14,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Echo github.base_ref
-        run: echo ${{github.base_ref}}  # against which the PR is raised - e.g., development
-      - name: Echo github.head_ref # for the PR - e.g., feature/*
-        run: echo ${{github.head_ref}}
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install
@@ -28,25 +21,23 @@ jobs:
       - name: Update build version from package.json into .env file
         run: echo "VERSION=$(node -p "require('./package.json').version")" | tee .env
       - name: Update .env file for DEV env
-        if: contains('[development, feature/**, bug/**]',github.base_ref)
+        if: contains('[development, feature/**, bug/**]',github.ref_name)
         run: echo $'\nENV=${{env.DEV}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
           TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.app
       - name: Update .env file for PREVIEW env
-        if: contains('[preview, alpha, beta, release/**]',github.base_ref)
+        if: contains('[preview, alpha, beta, release/**]',github.ref_name)
         run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
           TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.app
       - name: Update .env file for PROD env
-        if: contains('main',github.base_ref)
+        if: contains('main',github.ref_name)
         run: echo $'\nENV=${{env.PROD}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
           TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.app
-      - name: Validate .env file
-        run: cat .env
       - name: Build
         run: npm run pages:build
       - name: Upload artifact
@@ -72,8 +63,6 @@ jobs:
       with:
         name: build
         path: build
-    - name: Display structure of downloaded files
-      run: ls -R build
     - name: Deploy to PREVIEW environment on open PR commits
       if: contains('[preview, alpha, beta, release/**, development]',github.base_ref)
       run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message ${{github.event.pull_request.commits.head.message}}
