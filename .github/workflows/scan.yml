@@ -1,7 +1,10 @@
 name: Snyk Code scan
 on: 
-  push:
-    branches: 'development'
+  workflow_run:
+    workflows: ["CI-CD"]
+    branches: [development, preview]
+    types:
+      - requested
   workflow_call:
 
 jobs:
