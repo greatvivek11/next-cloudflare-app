@@ -1,12 +1,16 @@
-import Link from "next/link";
+import Link from 'next/link';
+import { Route_Customers } from './constants';
 
 export default async function Home() {
   return (
-    <div className="h-full flex flex-col justify-center items-center">
+    <div className="h-full flex flex-col container justify-center items-center">
+      <p className="text-sm fixed bottom-4 right-4">
+        {process.env.ENV} - {process.env.VERSION}
+      </p>
       <h1>My Cloudflare NextJs App</h1>
-      <Link href={"/customers"} className="text-xl text-white hover:underline hover:text-black">Customers</Link>
-      <Link href={"/users"} className="text-xl text-white hover:underline hover:text-black">Users</Link>
-      {process.env.TEST}
+      <Link href={Route_Customers} className="text-xl">
+        Customers
+      </Link>
     </div>
   );
 }

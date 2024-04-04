@@ -1,18 +1,22 @@
 name: 'Bump Version'
 
 on:
-  push:
-    branches:
-      - 'main'
-
+  workflow_run:
+    workflows: ["CI-CD"]
+    branches: [development]
+    types: 
+      - completed
+  workflow_call:
+    
 jobs:
   bump-version:
-    name: 'Bump Version on main'
+    name: 'Bump Version on development'
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: write
     steps:
       - name: 'Checkout source code'
-        uses: 'actions/checkout@v2'
+        uses: 'actions/checkout@v4'
         with:
           ref: ${{ github.ref }}
       - name: 'cat package.json'
@@ -23,6 +27,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          tag-prefix:  'v'
           minor-wording:  'add,Adds,new,added,minor'
           major-wording:  'MAJOR,cut-major'
           patch-wording:  'patch,fixes,fix,fixed'
