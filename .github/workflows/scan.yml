@@ -1,12 +1,7 @@
 name: Snyk Code scan
 on: 
-  workflow_run:
-    workflows: ["CI-CD"]
+  push:
     branches: [development, preview]
-    types:
-      - requested
-  workflow_call:
-
 jobs:
   security:
     runs-on: ubuntu-latest
