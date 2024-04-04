@@ -11,7 +11,6 @@
     "lint": "next lint",
     "pages:build": "npx @cloudflare/next-on-pages",
     "preview": "npm run pages:build && wrangler pages dev .vercel/output/static",
-    "deploy": "npm run pages:build && wrangler pages deploy .vercel/output/static",
     "generate:sql": "drizzle-kit generate:sqlite --schema=./db/schema.ts",
     "migrations": "npx tsx db/migrate.ts",
     "seed": "npx tsx db/seed.ts",
