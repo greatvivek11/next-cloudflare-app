@@ -23,8 +23,6 @@ jobs:
         run: echo ${{github.head_ref}}
       - name: Current Working directory in bash
         run: pwd
-      - name: Current Working directory GHA
-        run: ${{github.workspace}}
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install
