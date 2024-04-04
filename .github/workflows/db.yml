@@ -5,6 +5,8 @@ on:
     branches: [development, main, preview, alpha, beta, 'release/**', 'bug/**', 'feature/**']
     types:
       - completed
+  workflow_call:
+      
 env:
   DEV: dev
   PREVIEW: preview

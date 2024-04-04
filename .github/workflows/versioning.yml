@@ -6,7 +6,8 @@ on:
     branches: [development]
     types: 
       - completed
-
+  workflow_call:
+    
 jobs:
   bump-version:
     name: 'Bump Version on development'
