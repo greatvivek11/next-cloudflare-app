@@ -2,7 +2,7 @@ name: 'Bump Version'
 
 on:
   workflow_run:
-    workflows: ['CI-CD']
+    workflows: ["CI-CD"]
     branches: [development]
     types: 
       - completed

@@ -46,7 +46,7 @@
     "tailwindcss": "^3.3.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.7.1",
-    "typescript": "5.4.0",
+    "typescript": "^5.4.0",
     "vercel": "^33.5.3",
     "wrangler": "^3.32.0",
     "@radix-ui/react-dropdown-menu": "^2.0.6",
