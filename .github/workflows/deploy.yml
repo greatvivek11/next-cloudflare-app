@@ -18,8 +18,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+      - name: Echo PR head commit message
+        run: echo ${{github.event.pull_request.commits.head.message}}
       - name: Install
-        run: npm install
+        run: npm ci
       - name: Update build version from package.json into .env file
         run: echo "VERSION=$(node -p "require('./package.json').version")" | tee .env
       - name: Update .env file for DEV env
@@ -67,7 +74,7 @@ jobs:
         path: build
     - name: PR deployments on feature/** or release/** branch
       if: (github.base_ref == 'development' && startsWith(github.head_ref, 'feature')) || (github.base_ref == 'preview' && startsWith(github.head_ref, '[release]'))
-      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message "${{github.event.pull_request.commits.head.message}}"
+      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message "${{github.event.head_commit.message}}"
     - name: Deploy to DEV/PREVIEW environment on push
       if: github.ref_name == 'development' || github.ref_name == 'preview'
       run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.ref_name}} --commit-hash ${{github.sha}} --commit-message "${{github.event.head_commit.message}}"
