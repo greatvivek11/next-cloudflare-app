@@ -66,7 +66,7 @@ jobs:
         name: build
         path: build
     - name: PR deployments on feature/** or release/** branch
-      if: (github.base_ref == 'development' && startsWith('feature', github.head_ref)) || (github.base_ref == 'preview' && startsWith('[release]', github.head_ref))
+      if: (github.base_ref == 'development' && startsWith(github.head_ref, 'feature')) || (github.base_ref == 'preview' && startsWith(github.head_ref, '[release]'))
       run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message "${{github.event.pull_request.commits.head.message}}"
     - name: Deploy to DEV/PREVIEW environment on push
       if: github.ref_name == 'development' || github.ref_name == 'preview'
