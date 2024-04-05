@@ -29,19 +29,19 @@ jobs:
           "src":
             - "drizzle/**"
             - "db/**"
-    - name: Apply migrations and seed DEV
-      if: github.ref_name == 'development' && steps.filter.outputs.src == 'true'
+    - name: Apply migrations and seed DEV on PR
+      if: github.base_ref == 'development' && steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
         TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.app
         TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
-    - name: Apply migrations and seed PREVIEW
-      if: github.ref_name == 'preview' && steps.filter.outputs.src == 'true'
+    - name: Apply migrations and seed PREVIEW on PR
+      if: github.base_ref == 'preview' && steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
         TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.app
         TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
-    - name: Apply migrations PROD
+    - name: Apply migrations PROD on push
       if: github.ref_name == 'main' && steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
