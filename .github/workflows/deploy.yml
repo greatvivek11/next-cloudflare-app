@@ -15,43 +15,57 @@ jobs:
   export:
     name: Export secrets & vars
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-      pull-requests: write
     outputs:
-      TURSO_AUTH_TOKEN_DEV: ${{steps.secrets.outputs.TURSO_AUTH_TOKEN_DEV}}
-      TURSO_AUTH_TOKEN_PREVIEW: ${{steps.secrets.outputs.TURSO_AUTH_TOKEN_PREVIEW}}
-      TURSO_AUTH_TOKEN_PROD: ${{steps.secrets.outputs.TURSO_AUTH_TOKEN_PROD}}
-      VERSION: ${{steps.secrets.outputs.VERSION}}
+      TURSO_CONNECTION_URL: ${{steps.secret.outputs.TURSO_CONNECTION_URL}}
+      TURSO_AUTH_TOKEN: ${{steps.secret.outputs.TURSO_AUTH_TOKEN}}
+      ENV: ${{steps.env.outputs.ENV}}
+      VERSION: ${{steps.version.outputs.VERSION}}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: List secrets
-        run: gh secret list
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: Export DB secrets
-        id: secrets
+      - name: Export App version
+        id: version
+        run: echo "VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+      - name: Export ENV
+        id: env
+        if: github.ref_name == 'development' || github.base_ref == 'development'
         run: |
-          echo "TURSO_AUTH_TOKEN_DEV=${{ secrets.TURSO_AUTH_TOKEN_DEV }}" >> $GITHUB_OUTPUT
-          echo "TURSO_AUTH_TOKEN_PREVIEW=${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}" >> $GITHUB_OUTPUT
-          echo "TURSO_AUTH_TOKEN_PROD=${{ secrets.TURSO_AUTH_TOKEN_PROD }}" >> $GITHUB_OUTPUT
-          echo "VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
-        env:
-          TURSO_AUTH_TOKEN_DEV: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
-          TURSO_AUTH_TOKEN_PREVIEW: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
-          TURSO_AUTH_TOKEN_PROD: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}  
+          if [[ ${{ github.base_ref }} == 'development' ]] || [[ ${{ github.ref_name }} == 'development' ]]
+          then
+          echo "ENV=${{env.DEV}}" >> $GITHUB_OUTPUT
+          elif [[ ${{ github.base_ref }} == 'preview' ]] || [[ ${{ github.ref_name }} == 'preview' ]]
+          then
+          echo "ENV=${{env.PREVIEW}}" >> $GITHUB_OUTPUT
+          elif [[ ${{ github.ref_name }} == 'main' ]]
+          then
+          echo "ENV=${{env.PROD}}" >> $GITHUB_OUTPUT
+          fi
+      - name: Export DB secrets
+        id: secret
+        run: |
+          if [[ ${{ github.base_ref }} == 'development' ]] || [[ ${{ github.ref_name }} == 'development' ]]
+          then
+          echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_DEV }}" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL: libsql://${{ env.DEV }}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
+          elif [[ ${{ github.base_ref }} == 'preview' ]] || [[ ${{ github.ref_name }} == 'preview' ]]
+          then
+          echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
+          elif [[ ${{ github.ref_name }} == 'main' ]]
+          then
+          echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_PROD }}" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
+          fi
   env:
     name: Build .env artifcat
     needs: export
     uses: ./.github/workflows/env.yml
     with:
       VERSION: ${{needs.export.outputs.VERSION}}
+      ENV: ${{needs.export.outputs.ENV}}
     secrets: 
-      TURSO_AUTH_TOKEN_DEV: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_DEV }}
-      TURSO_AUTH_TOKEN_PREVIEW: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PREVIEW }}
-      TURSO_AUTH_TOKEN_PROD: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PROD }}
+      TURSO_AUTH_TOKEN: ${{needs.export.outputs.TURSO_AUTH_TOKEN}}
+      TURSO_CONNECTION_URL: ${{needs.export.outputs.TURSO_CONNECTION_URL}}
   build:
     name: Build CF NextJS app
     needs: env
@@ -119,7 +133,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    with:
+      ENV: ${{ needs.export.outputs.ENV }}
     secrets: 
-      TURSO_AUTH_TOKEN_DEV: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_DEV }}
-      TURSO_AUTH_TOKEN_PREVIEW: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PREVIEW }}
-      TURSO_AUTH_TOKEN_PROD: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PROD }}
+      TURSO_AUTH_TOKEN: ${{ needs.export.outputs.TURSO_AUTH_TOKEN }}
+      TURSO_CONNECTION_URL: ${{ needs.export.outputs.TURSO_CONNECTION_URL }}

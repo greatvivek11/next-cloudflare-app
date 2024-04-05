@@ -6,18 +6,15 @@ on:
     types:
       - completed
   workflow_call:
+    inputs:
+      ENV:
+        required: true
+        type: string
     secrets:
-        TURSO_AUTH_TOKEN_DEV:
-          required: true
-        TURSO_AUTH_TOKEN_PREVIEW:
-          required: true
-        TURSO_AUTH_TOKEN_PROD:
-          required: true
-      
-env:
-  DEV: dev
-  PREVIEW: preview
-  PROD: prod
+      TURSO_AUTH_TOKEN:
+        required: true
+      TURSO_CONNECTION_URL:
+        required: true
     
 jobs:
   migrations:
@@ -46,21 +43,9 @@ jobs:
           "src":
             - "drizzle/**"
             - "db/**"
-    - name: Apply migrations and seed DEV on PR
-      if: github.base_ref == 'development' && steps.filter.outputs.src == 'true'
+    - name: Apply migrations and seed DB
+      if: steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
-        TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.io
+        TURSO_CONNECTION_URL: ${{ secrets.TURSO_CONNECTION_URL_DEV }}
         TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
-    - name: Apply migrations and seed PREVIEW on PR
-      if: github.base_ref == 'preview' && steps.filter.outputs.src == 'true'
-      run: npm run migrations
-      env:
-        TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.io
-        TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
-    - name: Apply migrations PROD on push
-      if: github.ref_name == 'main' && steps.filter.outputs.src == 'true'
-      run: npm run migrations
-      env:
-        TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.io
-        TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
