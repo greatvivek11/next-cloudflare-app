@@ -32,6 +32,10 @@ jobs:
           echo "TURSO_AUTH_TOKEN_PREVIEW=${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}" >> $GITHUB_OUTPUT
           echo "TURSO_AUTH_TOKEN_PROD=${{ secrets.TURSO_AUTH_TOKEN_PROD }}" >> $GITHUB_OUTPUT
           echo "VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+        env:
+          TURSO_AUTH_TOKEN_DEV: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
+          TURSO_AUTH_TOKEN_PREVIEW: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
+          TURSO_AUTH_TOKEN_PROD: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}  
   env:
     name: Build .env artifcat
     needs: export
