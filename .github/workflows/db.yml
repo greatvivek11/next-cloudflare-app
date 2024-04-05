@@ -40,17 +40,17 @@ jobs:
       if: github.base_ref == 'development' && steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
-        TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.app
+        TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.io
         TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
     - name: Apply migrations and seed PREVIEW on PR
       if: github.base_ref == 'preview' && steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
-        TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.app
+        TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.io
         TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
     - name: Apply migrations PROD on push
       if: github.ref_name == 'main' && steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
-        TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.app
+        TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.io
         TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
