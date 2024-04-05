@@ -6,6 +6,13 @@ on:
     types:
       - completed
   workflow_call:
+    secrets:
+        TURSO_AUTH_TOKEN_DEV:
+          required: true
+        TURSO_AUTH_TOKEN_PREVIEW:
+          required: true
+        TURSO_AUTH_TOKEN_PROD:
+          required: true
       
 env:
   DEV: dev
@@ -14,6 +21,9 @@ env:
     
 jobs:
   migrations:
+    if: |
+      (github.event_name == 'pull_request' && contains('[development, preview]',github.base_ref)) ||
+      (github.event_name == 'push' && github.ref_name == 'main')
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read
@@ -27,7 +37,7 @@ jobs:
         node-version: 18
         cache: 'npm'
     - name: Install
-      run: npm ci
+      run: npm i
     - name: Path filter GH action
       uses: dorny/paths-filter@v3
       id: filter

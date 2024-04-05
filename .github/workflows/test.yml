@@ -1,6 +1,7 @@
 name: Test
 on:
     workflow_run:
+        branches: [development]
         workflows: ["CI-CD"]
         types:
             - requested

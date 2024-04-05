@@ -12,13 +12,39 @@ env:
   PROD: prod
 
 jobs:
-  test:
-    name: Test
-    uses: ./.github/workflows/test.yml
+  export:
+    name: Export secrets & vars
+    runs-on: ubuntu-latest
+    outputs:
+      TURSO_AUTH_TOKEN_DEV: ${{steps.secrets.outputs.TURSO_AUTH_TOKEN_DEV}}
+      TURSO_AUTH_TOKEN_PREVIEW: ${{steps.secrets.outputs.TURSO_AUTH_TOKEN_PREVIEW}}
+      TURSO_AUTH_TOKEN_PROD: ${{steps.secrets.outputs.TURSO_AUTH_TOKEN_PROD}}
+      VERSION: ${{steps.secrets.outputs.VERSION}}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+      - name: List secrets
+        run: gh secret list
+      - name: Export DB secrets
+        id: secrets
+        run: |
+          echo "TURSO_AUTH_TOKEN_DEV=${{ secrets.TURSO_AUTH_TOKEN_DEV }}" >> $GITHUB_OUTPUT
+          echo "TURSO_AUTH_TOKEN_PREVIEW=${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}" >> $GITHUB_OUTPUT
+          echo "TURSO_AUTH_TOKEN_PROD=${{ secrets.TURSO_AUTH_TOKEN_PROD }}" >> $GITHUB_OUTPUT
+          echo "VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+  env:
+    name: Build .env artifcat
+    needs: export
+    uses: ./.github/workflows/env.yml
+    with:
+      VERSION: ${{needs.export.outputs.VERSION}}
+    secrets: 
+      TURSO_AUTH_TOKEN_DEV: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_DEV }}
+      TURSO_AUTH_TOKEN_PREVIEW: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PREVIEW }}
+      TURSO_AUTH_TOKEN_PROD: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PROD }}
   build:
     name: Build CF NextJS app
-    # needs: test
-    # if: contains(needs.test.outputs.success, 'true')
+    needs: env
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,32 +54,13 @@ jobs:
         with:
           node-version: 18
           cache: 'npm'
-      - name: Echo event head commit message
-        run: echo ${{github.event.base_ref.head_commit.message}}
-      - name: Echo Secrets
-        run: echo ${{secrets.TURSO_AUTH_TOKEN_DEV}}
       - name: Install
-        run: npm ci
-      - name: Update build version from package.json into .env file
-        run: echo "VERSION=$(node -p "require('./package.json').version")" | tee .env
-      - name: Update .env file for DEV env
-        if: github.ref_name == 'development' || github.base_ref == 'development'
-        run: echo $'ENV=${{env.DEV}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
-        env:
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
-          TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.io
-      - name: Update .env file for PREVIEW env
-        if: github.ref_name == 'preview' || github.base_ref == 'preview'
-        run: echo $'ENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
-        env:
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
-          TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.io
-      - name: Update .env file for PROD env
-        if: github.ref_name == 'main'
-        run: echo $'ENV=${{env.PROD}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
-        env:
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
-          TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.io
+        run: npm i
+      - name: Download .env
+        uses: actions/download-artifact@v4
+        with:
+          name: env
+          path: .env
       - name: Build
         run: npm run pages:build
         # - name: Test
@@ -66,7 +73,7 @@ jobs:
   deploy:
     name: Deploy to Cloudflare Pages
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build]
     permissions:
       contents: read
       deployments: write
@@ -97,9 +104,12 @@ jobs:
     uses: ./.github/workflows/versioning.yml
   migrations:
     name: DB migrations and seeding data
-    needs: deploy
-    if: (github.event_name == 'pull_request' && contains('[development, preview]',github.base_ref)) || (github.event_name == 'push' && github.ref_name == 'main')
+    needs: [export, deploy]
     uses: ./.github/workflows/db.yml
     permissions:
       contents: read
       pull-requests: read
+    secrets: 
+      TURSO_AUTH_TOKEN_DEV: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_DEV }}
+      TURSO_AUTH_TOKEN_PREVIEW: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PREVIEW }}
+      TURSO_AUTH_TOKEN_PROD: ${{ needs.export.outputs.TURSO_AUTH_TOKEN_PROD }}
