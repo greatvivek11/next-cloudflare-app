@@ -46,15 +46,15 @@ jobs:
           if [[ ${{ github.base_ref }} == 'development' ]] || [[ ${{ github.ref_name }} == 'development' ]]
           then
           echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_DEV }}" >> $GITHUB_OUTPUT
-          echo "TURSO_CONNECTION_URL: libsql://${{ env.DEV }}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL=libsql://${{ env.DEV }}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
           elif [[ ${{ github.base_ref }} == 'preview' ]] || [[ ${{ github.ref_name }} == 'preview' ]]
           then
           echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}" >> $GITHUB_OUTPUT
-          echo "TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL=libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
           elif [[ ${{ github.ref_name }} == 'main' ]]
           then
           echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_PROD }}" >> $GITHUB_OUTPUT
-          echo "TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL=libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
           fi
   env:
     name: Build .env artifcat
