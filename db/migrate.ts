@@ -4,13 +4,13 @@ import { db } from './db';
 import { Customers, Users } from './schema';
 
 const customers = [
-  { CompanyName: 'Test Company', ContactName: 'Test Contact' },
+  { CompanyName: 'Test Company 1', ContactName: 'Test Contact 1' },
   { CompanyName: 'Test Company 2', ContactName: 'Test Contact 2' },
   { CompanyName: 'Test Company 3', ContactName: 'Test Contact 3' },
 ];
 
 const users = [
-  { name: 'Test Name', email: 'xyz@gmail.com' },
+  { name: 'Test Name 1', email: 'xyz@gmail.com' },
   { name: 'Test Name 2', email: 'abc@gmail.com' },
   { name: 'Test Name 3', email: 'pqr@gmail.com' },
 ];

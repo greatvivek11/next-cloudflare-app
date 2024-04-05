@@ -25,6 +25,7 @@ jobs:
         filters: |
           "src":
             - "drizzle/**"
+            - "db/**"
     - name: Apply migrations and seed DEV
       if: github.ref_name == 'development' && steps.filter.outputs.src == 'true'
       run: npm run migrations
