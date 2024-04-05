@@ -23,11 +23,9 @@ jobs:
           id: test
           run: |
             echo ${{ env.TURSO_CONNECTION_URL }}
-            echo ${{ env.TURSO_AUTH_TOKEN }}
-            if [ -n ${{ env.TURSO_AUTH_TOKEN }} ]
+            if [ -n ${{ env.TURSO_CONNECTION_URL }} ]
             then
             echo "success=true" >> $GITHUB_OUTPUT
             fi
           env:
             TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.io
-            TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}

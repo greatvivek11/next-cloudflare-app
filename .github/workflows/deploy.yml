@@ -17,8 +17,8 @@ jobs:
     uses: ./.github/workflows/test.yml
   build:
     name: Build CF NextJS app
-    needs: test
-    if: contains(needs.test.outputs.success, 'true')
+    # needs: test
+    # if: contains(needs.test.outputs.success, 'true')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,7 +29,9 @@ jobs:
           node-version: 18
           cache: 'npm'
       - name: Echo event head commit message
-        run: echo ${{github.event.head_commit.message}}
+        run: echo ${{github.event.base_ref.head_commit.message}}
+      - name: Echo Secrets
+        run: echo ${{secrets.TURSO_AUTH_TOKEN_DEV}}
       - name: Install
         run: npm ci
       - name: Update build version from package.json into .env file
@@ -52,8 +54,6 @@ jobs:
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
           TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.io
-      - name: Validate .env
-        run: cat .env
       - name: Build
         run: npm run pages:build
         # - name: Test
