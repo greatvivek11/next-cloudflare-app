@@ -23,19 +23,19 @@ jobs:
       - name: Update build version from package.json into .env file
         run: echo "VERSION=$(node -p "require('./package.json').version")" | tee .env
       - name: Update .env file for DEV env
-        if: contains('development',github.ref_name) || contains('[development]',github.base_ref)
+        if: github.ref_name == 'development' || github.base_ref == 'development'
         run: echo $'\nENV=${{env.DEV}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
           TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.app
       - name: Update .env file for PREVIEW env
-        if: contains('preview',github.ref_name) || contains('[preview]',github.base_ref)
+        if: github.ref_name == 'preview' || github.base_ref == 'preview'
         run: echo $'\nENV=${{env.PREVIEW}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
           TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.app
       - name: Update .env file for PROD env
-        if: contains('main',github.ref_name)
+        if: github.ref_name == 'main'
         run: echo $'\nENV=${{env.PROD}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
@@ -66,17 +66,17 @@ jobs:
         name: build
         path: build
     - name: PR deployments on feature/** or release/** branch
-      if: ${{github.base_ref == 'development' && contains('[feature]', github.head_ref)}} || ${{github.base_ref == 'preview' && contains('[release]', github.head_ref)}}
-      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message ${{github.event.pull_request.commits.head.message}}
+      if: (github.base_ref == 'development' && startsWith('feature', github.head_ref)) || (github.base_ref == 'preview' && startsWith('[release]', github.head_ref))
+      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message "${{github.event.pull_request.commits.head.message}}"
     - name: Deploy to DEV/PREVIEW environment on push
-      if: contains('[preview, development]',github.ref_name)
-      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.ref_name}} --commit-hash ${{github.sha}} --commit-message ${{github.event.head_commit.message}}
+      if: github.ref_name == 'development' || github.ref_name == 'preview'
+      run: npx wrangler pages deploy build --project-name next-cloudflare-app --branch ${{github.ref_name}} --commit-hash ${{github.sha}} --commit-message "${{github.event.head_commit.message}}"
     - name: Deploy to PROD environment
-      if: contains('main',github.ref_name)
+      if: github.ref_name == 'main'
       run: npx wrangler pages deploy build --project-name next-cloudflare-app --commit-hash ${{github.sha}} --commit-message ${{github.event.head_commit.message}}
   bump-version:
     name: Bump Version workflow
-    if: github.event_name == 'push' && github.ref_name == 'development'
+    if: github.event_name == 'push'
     needs: deploy
     permissions:
       contents: write
