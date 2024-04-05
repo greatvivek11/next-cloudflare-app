@@ -15,6 +15,9 @@ env:
 jobs:
   migrations:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
     steps:
     - name: Checkout source code
       uses: actions/checkout@v4

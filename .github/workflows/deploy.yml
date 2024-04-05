@@ -83,6 +83,9 @@ jobs:
     uses: ./.github/workflows/versioning.yml
   migrations:
     name: DB migrations and seeding data
-    if: (github.event_name == 'pull_request' && contains('[development, preview]',github.base_ref)) || (github.event_name == 'push' && github.ref_name == 'main')
     needs: deploy
+    if: (github.event_name == 'pull_request' && contains('[development, preview]',github.base_ref)) || (github.event_name == 'push' && github.ref_name == 'main')
     uses: ./.github/workflows/db.yml
+    permissions:
+      contents: read
+      pull-requests: read
