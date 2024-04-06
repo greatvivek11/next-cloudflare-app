@@ -4,8 +4,8 @@ import { Customers } from '@/db/schema';
 import { eq, like } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { Route_Customers } from '../constants';
-import type { Customer } from './model';
+import { Route_Customers } from '../../app/constants';
+import type { Customer } from './Customer';
 
 export interface ActionResponse {
   success: boolean;

@@ -1,6 +1,6 @@
 'use client';
 import { Route_Customers } from '@/app/constants';
-import { fetchingData } from '@/app/store/state';
+import { fetchingData } from '@/components/store/state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAtom } from 'jotai';
@@ -46,9 +46,10 @@ function SearchCustomer() {
 export default SearchCustomer;
 
 export const SearchButton = () => {
+  const [, setLoading] = useAtom(fetchingData);
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" disabled={pending} onClick={() => setLoading(true)}>
       {pending ? 'Searching...' : 'Search'}
     </Button>
   );
