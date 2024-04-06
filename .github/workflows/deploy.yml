@@ -28,17 +28,17 @@ jobs:
       - name: Export ENV vars
         id: env
         run: |
-          if [[ ${{ github.base_ref }} == 'development' ]] || [[ ${{ github.ref_name }} == 'development' ]]
+          if [[ '${{ github.base_ref }} == 'development' ]]' || '[[ ${{ github.ref_name }}' == 'development' ]]
           then
           echo "ENV=${{env.DEV}}" >> $GITHUB_OUTPUT
           echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_DEV }}" >> $GITHUB_OUTPUT
           echo "TURSO_CONNECTION_URL=libsql://${{ env.DEV }}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
-          elif [[ ${{ github.base_ref }} == 'preview' ]] || [[ ${{ github.ref_name }} == 'preview' ]]
+          elif [[ '${{ github.base_ref }}' == 'preview' ]] || [[ '${{ github.ref_name }}' == 'preview' ]]
           then
           echo "ENV=${{env.PREVIEW}}" >> $GITHUB_OUTPUT
           echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}" >> $GITHUB_OUTPUT
           echo "TURSO_CONNECTION_URL=libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.io" >> $GITHUB_OUTPUT
-          elif [[ ${{ github.ref_name }} == 'main' ]]
+          elif [[ '${{ github.ref_name }}' == 'main' ]]
           then
           echo "ENV=${{env.PROD}}" >> $GITHUB_OUTPUT
           echo "TURSO_AUTH_TOKEN=${{ secrets.TURSO_AUTH_TOKEN }}" >> $GITHUB_OUTPUT
