@@ -1,0 +1,108 @@
+name: CI-CD
+
+on:
+  push:
+    branches: ['main', 'development', 'preview']
+  pull_request:
+    types: [opened, synchronize]
+    branches: ['development', 'preview']
+env:
+  DEV: dev
+  PREVIEW: preview
+  PROD: prod
+  VAR_TEST: ${{ vars.TEST }}
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  TURSO_AUTH_TOKEN_DEV: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
+  TURSO_AUTH_TOKEN_PREVIEW: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
+  TURSO_AUTH_TOKEN_PROD: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
+  TURSO_CONNECTION_URL_DEV: "libsql://dev-${{ github.repository_owner }}.turso.io"
+  TURSO_CONNECTION_URL_PREVIEW: "libsql://preview-${{ github.repository_owner }}.turso.io"
+  TURSO_CONNECTION_URL_PROD: "libsql://prod-${{ github.repository_owner }}.turso.io"
+
+jobs:
+  deploy:
+    name: Build, deploy, version and migrate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      deployments: write
+      pull-requests: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Export ENV vars
+        id: env
+        run: |
+          if [[ '${{ github.base_ref }}' == 'development' ]] || [[ '${{ github.ref_name }}' == 'development' ]]
+          then
+          echo "ENV=${{env.DEV}}" >> $GITHUB_OUTPUT
+          echo "TURSO_AUTH_TOKEN=${{ env.TURSO_AUTH_TOKEN_DEV }}" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL=${{ env.TURSO_CONNECTION_URL_DEV }}" >> $GITHUB_OUTPUT
+          elif [[ '${{ github.base_ref }}' == 'preview' ]] || [[ '${{ github.ref_name }}' == 'preview' ]]
+          then
+          echo "ENV=${{env.PREVIEW}}" >> $GITHUB_OUTPUT
+          echo "TURSO_AUTH_TOKEN=${{ env.TURSO_AUTH_TOKEN_PREVIEW }}" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL=${{ env.TURSO_CONNECTION_URL_PREVIEW }}" >> $GITHUB_OUTPUT
+          elif [[ '${{ github.ref_name }}' == 'main' ]]
+          then
+          echo "ENV=${{env.PROD}}" >> $GITHUB_OUTPUT
+          echo "TURSO_AUTH_TOKEN=${{ env.TURSO_AUTH_TOKEN_PROD }}" >> $GITHUB_OUTPUT
+          echo "TURSO_CONNECTION_URL=${{ env.TURSO_CONNECTION_URL_PROD }}" >> $GITHUB_OUTPUT
+          fi
+      - name: Create .env file
+        id: version
+        run: |
+          echo "VERSION=$(node -p "require('./package.json').version")" | tee -a .env
+          echo $'ENV=${{env.ENV}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
+        env:
+          ENV: ${{steps.env.outputs.ENV}}
+          TURSO_AUTH_TOKEN: ${{ steps.env.outputs.TURSO_AUTH_TOKEN }}
+          TURSO_CONNECTION_URL: ${{ steps.env.outputs.TURSO_CONNECTION_URL }}
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm i
+      - name: Build App
+        run: npm run pages:build
+        # - name: Test
+        #   run: npm run test
+      - name: PR deployments on feature/** or release/** branch
+        if: (github.base_ref == 'development' && startsWith(github.head_ref, 'feature')) || (github.base_ref == 'preview' && startsWith(github.head_ref, '[release]'))
+        run: npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --branch ${{github.head_ref}} --commit-hash ${{github.event.pull_request.head.sha}} --commit-message "${{github.event.head_commit.message}}"
+      - name: Deploy to DEV/PREVIEW environment on push
+        if: github.ref_name == 'development' || github.ref_name == 'preview'
+        run: npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --branch ${{github.ref_name}} --commit-hash ${{github.sha}} --commit-message "${{github.event.head_commit.message}}"
+      - name: Deploy to PROD environment
+        if: github.ref_name == 'main'
+        run: npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --commit-hash ${{github.sha}} --commit-message ${{github.event.head_commit.message}}
+      - name: Path filter GH action
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            "src":
+              - "drizzle/**"
+              - "db/**"
+      - name: Apply migrations and seed DB
+        if: steps.filter.outputs.src == 'true'
+        run: npm run migrations
+      - name: 'Automated Version Bump'
+        if: github.event_name == 'push' && github.ref_name == 'development'
+        id: version-bump
+        uses: 'phips28/gh-action-bump-version@master'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag-prefix:  'v'
+          minor-wording:  'add,Adds,new,added,minor'
+          major-wording:  'MAJOR,cut-major'
+          patch-wording:  'patch,fixes,fix,fixed'
+          rc-wording:     'RELEASE,alpha,beta'
+      - name: 'Output Step'
+        run: echo "new tag $NEW_TAG"
+        env:
+          NEW_TAG: ${{ steps.version-bump.outputs.newTag }}

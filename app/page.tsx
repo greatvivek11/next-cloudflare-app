@@ -1,18 +1,17 @@
-import { Customer, GetCustomers } from "./actions/customers";
+import nextConfig from '@/next.config.js';
+import Link from 'next/link';
+import { Route_Customers } from './constants';
 
 export default async function Home() {
-  const customers = await GetCustomers() as unknown as Customer[];
-
   return (
-    <>
-      <div className="h-screen flex flex-col justify-center items-center">
-        <h1 className="text-3xl mb-4">My Cloudflare NextJs App</h1>
-        <ul>
-          {customers?.map((customer) => {
-            return <li key={customer.CustomerId}>{customer.CompanyName}</li>
-          })}
-        </ul>
-      </div>
-    </>
+    <div className="h-full flex flex-col container justify-center items-center">
+      <p className="text-sm fixed bottom-4 right-4">
+        {nextConfig.env.ENV} - {nextConfig.env.VERSION}
+      </p>
+      <h1>My Cloudflare NextJs App</h1>
+      <Link href={Route_Customers} className="text-xl">
+        Customers
+      </Link>
+    </div>
   );
 }

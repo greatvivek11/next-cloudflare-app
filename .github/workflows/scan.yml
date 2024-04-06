@@ -1,8 +1,7 @@
 name: Snyk Code scan
 on: 
   push:
-      branches-ignore:
-        - main
+    branches: [development, preview]
 jobs:
   security:
     runs-on: ubuntu-latest
