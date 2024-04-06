@@ -78,7 +78,7 @@ jobs:
         run: npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --branch ${{github.ref_name}} --commit-hash ${{github.sha}} --commit-message "${{github.event.head_commit.message}}"
       - name: Deploy to PROD environment
         if: github.ref_name == 'main'
-        run: npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --commit-hash ${{github.sha}} --commit-message ${{github.event.head_commit.message}}
+        run: npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --commit-hash ${{github.sha}} --commit-message "${{github.event.head_commit.message}}"
       - name: Path filter GH action
         uses: dorny/paths-filter@v3
         id: filter
