@@ -12,8 +12,7 @@
     "pages:build": "npx @cloudflare/next-on-pages",
     "preview": "npm run pages:build && wrangler pages dev .vercel/output/static",
     "generate:sql": "drizzle-kit generate:sqlite --schema=./db/schema.ts",
-    "migrations:local": "export $(cat .env.local | xargs) && npx tsx db/migrate.ts",
-    "migrations": "npx tsx db/migrate.ts",
+    "migrations": "export $(cat .env | xargs) && npx tsx db/migrate.ts",
     "biome": "npx biome check ./app"
   },
   "dependencies": {
