@@ -1,12 +1,12 @@
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-export const Users = sqliteTable('Users', {
+export const Users = sqliteTable('users', {
   id: integer('id', { mode: 'number' }).primaryKey({ autoIncrement: true }).notNull(),
   name: text('name').notNull(),
   email: text('email').unique(),
 });
 
-export const Customers = sqliteTable('Customers', {
+export const Customers = sqliteTable('customers', {
   CustomerId: integer('CustomerId', { mode: 'number' }).primaryKey({ autoIncrement: true }).notNull(),
   CompanyName: text('CompanyName').notNull().unique(),
   ContactName: text('ContactName'),

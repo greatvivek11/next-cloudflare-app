@@ -1,0 +1,32 @@
+name: Test
+on:
+    workflow_run:
+        branches: [development]
+        workflows: ["CI-CD"]
+        types:
+            - requested
+    workflow_call:
+      outputs:
+        success: 
+          description: Success
+          value: ${{ jobs.test.outputs.success }}
+env:
+  DEV: dev
+
+jobs:
+    test:
+        name: Test
+        runs-on: ubuntu-latest
+        outputs: 
+            success: ${{steps.test.outputs.success}}
+        steps:
+        - name: Print TURSO_CONNECTION_URL
+          id: test
+          run: |
+            echo ${{ env.TURSO_CONNECTION_URL }}
+            if [ -n ${{ env.TURSO_CONNECTION_URL }} ]
+            then
+            echo "success=true" >> $GITHUB_OUTPUT
+            fi
+          env:
+            TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.io

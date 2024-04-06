@@ -6,18 +6,35 @@ on:
     types:
       - completed
   workflow_call:
-      
-env:
-  DEV: dev
-  PREVIEW: preview
-  PROD: prod
+    inputs:
+      ENV:
+        required: true
+        type: string
+    secrets:
+      TURSO_AUTH_TOKEN:
+        required: true
+      TURSO_CONNECTION_URL:
+        required: true
     
 jobs:
   migrations:
+    if: |
+      (github.event_name == 'pull_request' && contains('[development, preview]',github.base_ref)) ||
+      (github.event_name == 'push' && github.ref_name == 'main')
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
     steps:
     - name: Checkout source code
       uses: actions/checkout@v4
+    - name: Setup Node 18
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
+        cache: 'npm'
+    - name: Install
+      run: npm i
     - name: Path filter GH action
       uses: dorny/paths-filter@v3
       id: filter
@@ -25,21 +42,10 @@ jobs:
         filters: |
           "src":
             - "drizzle/**"
-    - name: Apply migrations and seed DEV
-      if: github.ref_name == 'development' && steps.filter.outputs.src == 'true'
+            - "db/**"
+    - name: Apply migrations and seed DB
+      if: steps.filter.outputs.src == 'true'
       run: npm run migrations
       env:
-        TURSO_CONNECTION_URL: libsql://${{env.DEV}}-${{ github.repository_owner }}.turso.app
+        TURSO_CONNECTION_URL: ${{ secrets.TURSO_CONNECTION_URL_DEV }}
         TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_DEV }}
-    - name: Apply migrations and seed PREVIEW
-      if: github.ref_name == 'preview' && steps.filter.outputs.src == 'true'
-      run: npm run migrations
-      env:
-        TURSO_CONNECTION_URL: libsql://${{env.PREVIEW}}-${{ github.repository_owner }}.turso.app
-        TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PREVIEW }}
-    - name: Apply migrations PROD
-      if: github.ref_name == 'main' && steps.filter.outputs.src == 'true'
-      run: npm run migrations
-      env:
-        TURSO_CONNECTION_URL: libsql://${{env.PROD}}-${{ github.repository_owner }}.turso.app
-        TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN_PROD }}
