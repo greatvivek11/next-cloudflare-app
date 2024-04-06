@@ -2,9 +2,9 @@ import { ErrorFallback } from '@/components/ui/error-fallback';
 import SuspenseFallback from '@/components/ui/suspense-fallback';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import CustomersList from './CustomersList';
-import AddCustomerForm from './Forms/AddCustomer';
-import SearchCustomer from './Forms/SearchCustomer';
+import CustomersList from '../../components/customers/CustomersList';
+import AddCustomerForm from '../../components/customers/Forms/AddCustomer';
+import SearchCustomer from '../../components/customers/Forms/SearchCustomer';
 
 export const runtime = 'edge';
 

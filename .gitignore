@@ -38,4 +38,4 @@ next-env.d.ts
 
 #cloudflare
 .wrangler
-dummy.js
+dummy.ts

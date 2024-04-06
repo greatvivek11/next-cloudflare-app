@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { Customer } from '../Customer';
 import { UpdateCustomer } from '../action';
-import type { Customer } from '../model';
 
 export type EditCustomerFlag = {
   isEditMode: boolean;

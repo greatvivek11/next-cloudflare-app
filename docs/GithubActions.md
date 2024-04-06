@@ -19,3 +19,16 @@
 
 ### Useful Bash commands
 1. `if [ $(whoami) = 'root' ]; then echo "root"; else echo "not root"; fi`
+
+### Code snippets
+- on how to receive inputs and secrets in reusable workflows. somehow secrets don't work! 
+```
+workflow_call:
+    inputs:
+      ENV:
+        required: true
+        type: string
+    secrets:
+      TOKEN:
+        required: true
+```
