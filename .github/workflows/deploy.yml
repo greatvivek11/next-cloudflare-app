@@ -51,8 +51,8 @@ jobs:
           echo $'ENV=${{env.ENV}}\nTURSO_CONNECTION_URL=${{env.TURSO_CONNECTION_URL}}\nTURSO_AUTH_TOKEN=${{env.TURSO_AUTH_TOKEN}}' | tee -a .env
         env:
           ENV: ${{steps.env.outputs.ENV}}
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-          TURSO_CONNECTION_URL: ${{ secrets.TURSO_CONNECTION_URL }}
+          TURSO_AUTH_TOKEN: ${{ steps.env.outputs.TURSO_AUTH_TOKEN }}
+          TURSO_CONNECTION_URL: ${{ steps.env.outputs.TURSO_CONNECTION_URL }}
       - name: Setup Node 18
         uses: actions/setup-node@v4
         with:
