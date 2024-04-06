@@ -1,6 +1,6 @@
 {
   "name": "next-cloudflare-app",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "predev": "npm run biome && npm run ts-check && npm run code-check",
