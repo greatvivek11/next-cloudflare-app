@@ -52,6 +52,7 @@ jobs:
   playwright:
     name: Playwright
     runs-on: ubuntu-latest
+    needs: deploy
     timeout-minutes: 2
     steps:
       - name: Install Playwright Browsers

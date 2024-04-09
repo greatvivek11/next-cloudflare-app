@@ -15,10 +15,10 @@ import type { EnvValues } from './create.env';
  *
  * @param env The environment variables passed in from the user's command line.
  */
-const generateDeployCommand = ({ baseRef, refName, sha, message }: EnvValues): void => {
+export default function generateDeployCommand({ baseRef, refName, sha, message }: EnvValues): void {
   // If the ref name starts with feature/, release/ or fix/, we use the base ref (the base branch)
   // as the branch name. Otherwise, we use the ref name as is.
-  const branch = baseRef && ['feature/', 'release/', 'fix/'].includes(refName) ? baseRef : refName;
+  const branch = baseRef && ['feature/', 'release/', 'fix/'].includes(refName as string) ? baseRef : refName;
 
   // The deployment command uses the `wrangler pages deploy` command to deploy the static assets to Cloudflare Pages.
   const deploymentCommand = `npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --branch ${branch} --commit-hash ${sha} --commit-message "${message}"`;
@@ -26,6 +26,7 @@ const generateDeployCommand = ({ baseRef, refName, sha, message }: EnvValues): v
   // Log the deployment command to the console for visibility.
   console.log(deploymentCommand);
 
+  // Execute the deployment command using `child_process.exec`.
   exec(deploymentCommand, (error, stdout, stderr) => {
     if (error) {
       console.error(`Deployment ERROR: ${error}`);
@@ -33,12 +34,16 @@ const generateDeployCommand = ({ baseRef, refName, sha, message }: EnvValues): v
     }
     console.log(`Deployment SUCCESS: ${stdout}`);
   });
-};
+}
 
+if (process.env.NODE_ENV !== 'test') {
+  const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
+    const [key, value] = arg.split('=');
+    acc[key] = value;
+    return acc;
+  }, {});
 
-const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
-  const [key, value] = arg.split('=');
-  acc[key] = value;
-  return acc;
-}, {});
-generateDeployCommand(args);
+  // The deploy script is only called from the GitHub Actions workflow and is passed in the required environment variables as arguments.
+  // The arguments are parsed and used to construct the deployment command which is then executed.
+  generateDeployCommand(args);
+}
