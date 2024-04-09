@@ -27,11 +27,11 @@ jobs:
         uses: actions/checkout@v4
       - name: Create .env file
         run: |
-          npm run env 
-          secrets="${{ env.secrets }}" 
-          base_ref=${{ github.base_ref }}
-          ref_name=${{ github.ref_name }} 
-          repo_owner=${{ github.repository_owner }}
+          npm run env \
+            secrets="${{ env.secrets }}" \
+            base_ref=${{ github.base_ref }} \
+            ref_name=${{ github.ref_name }} \
+            repo_owner=${{ github.repository_owner }}
       - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
@@ -49,11 +49,12 @@ jobs:
           path: coverage/jest-*.xml # Path to test results
           reporter: jest-junit # Format of test results
       - name: Deploy
-        run: npm run deploy
-          base_ref=${{ github.base_ref }}
-          ref_name=${{ github.ref_name }}
-          sha=${{ github.event.pull_request.head.sha || github.sha }}
-          message=${{ github.event.head_commit.message || github.event.pull_request.commits.head.message }}
+        run: |
+          npm run deploy \
+            base_ref=${{ github.base_ref }} \
+            ref_name=${{ github.ref_name }} \
+            sha=${{ github.event.pull_request.head.sha || github.sha }} \
+            message=${{ github.event.head_commit.message || github.event.pull_request.commits.head.message }}
   playwright:
     name: Playwright
     runs-on: ubuntu-latest
@@ -66,8 +67,8 @@ jobs:
       - name: Output deployment url
         run: |
           if [[ "${{ github.base_ref }}" ]]; then
-          echo 'https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
-          else; echo 'https://next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
+            echo 'https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
+            else; echo 'https://next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
       - name: Run Playwright tests
         run: npx playwright test
         env:
