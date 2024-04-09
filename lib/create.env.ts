@@ -1,5 +1,4 @@
 // Test command -  npm run env secrets="{\"github_token\": \"***\",\"SNYK_TOKEN\": \"***\",\"CLOUDFLARE_API_TOKEN\": \"***\",\"TURSO_AUTH_TOKEN_DEV\": \"***\",\"CLOUDFLARE_ACCOUNT_ID\": \"***\"}" base_ref=development ref_name=14/merge repo_owner=John
-const appVersion = require('../package.json').version;
 
 // The EnvValues interface defines an object where the keys are strings and the values are also strings.
 export interface EnvValues {
@@ -47,14 +46,115 @@ export enum EnvKey {
  * arguments, `package.json` and `next.config.js` and write them to a file called
  * `.env` in the project root directory.
  *
- * @param args The command line arguments to be used as environment variables.
- * @param nextConfig The Next.js configuration object.
- * @return {void}
+ * @param {EnvValues} args The command line arguments to be used as environment variables.
+ * @param {EnvValues} nextConfig The Next.js configuration object.
+ * @returns {void}
  */
 export default function createENV(args: EnvValues, nextConfig: EnvValues): void {
   /**
+   * Validate the command line arguments and the Next.js configuration object to make
+   * sure that the required keys are present and the environment variables passed
+   * from the command line are not null.
+   */
+  const { ENV, parsedSecrets } = validateArgs(args, nextConfig);
+
+  /**
+   * Create an object of environment variables based on the values passed in the
+   * command line arguments object. Add the version of the application from the
+   * `package.json` file to the environment variables.
+   */
+  const envContent = createEnvConfig(ENV, nextConfig, args, parsedSecrets);
+
+  /**
+   * Write the environment variables to a file called `.env` in the project root
+   * directory.
+   */
+  require('node:fs').writeFileSync('./.env', envContent);
+}
+
+/**
+ * Create an object of environment variables based on the values passed in the
+ * command line arguments object and the secrets defined in the `next.config.js` file.
+ * Add the version of the application from the `package.json` file to the environment
+ * variables.
+ *
+ * @param {EnvKey} ENV The environment key defined in the command line arguments.
+ * @param {EnvValues} nextConfig The Next.js configuration object.
+ * @param {EnvValues} args The command line arguments to be used as environment variables.
+ * @param {EnvValues} parsedSecrets The secrets defined in the `next.config.js` file.
+ * @returns {string} A string of environment variables in the format of `key=value`
+ *    separated by newlines.
+ */
+function createEnvConfig(ENV: EnvKey, nextConfig: EnvValues, args: EnvValues, parsedSecrets: EnvValues): string {
+  // Create an object of environment variables based on the values passed in the
+  // command line arguments object. Add the version of the application from the
+  // `package.json` file to the environment variables.
+  const appVersion = require('../package.json').version;
+
+  const env: EnvValues = {
+    // The environment key defined in the command line arguments.
+    ENV: ENV,
+    // The version of the application from the `package.json` file.
+    VERSION: appVersion,
+  };
+
+  /**
+   * Add the environment variables from the `next.config.js` file to the environment
+   * variables.
+   */
+  for (const key of Object.keys(nextConfig.env)) {
+    // If the environment variable is defined in the command line arguments, use
+    // that value. Otherwise, if the key is `TURSO_CONNECTION_URL`, create a Turbo
+    // SQL connection URL based on the environment key and the repository owner
+    // defined in the command line arguments.
+    if (args[key]) {
+      env[key] = (args[key] as string) || '';
+    } else if (key === 'TURSO_CONNECTION_URL') {
+      env[key] = `libsql://${ENV.toLowerCase()}-${args.repo_owner}.turso.io`;
+    }
+  }
+
+  /**
+   * Add the secrets from the `next.config.js` file to the environment variables.
+   * The function will only add the secrets if they are defined in the command line
+   * arguments too.
+   */
+  for (const key of Object.keys(parsedSecrets)) {
+    // If the key includes the environment key, add the secret to the environment
+    // variables.
+    if (key.includes(`_${env.ENV}`)) {
+      env[key.replace(`_${env.ENV}`, '')] = parsedSecrets[key];
+    }
+  }
+
+  // Create an environment variables file (`.env`) based on the environment
+  // variables passed in the command line arguments object and the secrets
+  // defined in `next.config.js`. The file will be saved in the root of the
+  // project.
+  const envContent = Object.keys(env)
+    .map((key) => `${key}=${env[key]}`)
+    .join('\n');
+
+  return envContent;
+}
+
+/**
+ * Validate the command line arguments passed to the `npm run env` script.
+ *
+ * @param {EnvValues} args The command line arguments object passed to the `npm
+ *    run env` script.
+ * @param {EnvValues} nextConfig The Next.js configuration object.
+ * @returns {object} An object containing the `ENV` key and the `parsedSecrets`
+ *    key. The `ENV` key is the environment key defined in the command line
+ *    arguments while the `parsedSecrets` key is an object where the keys are the
+ *    secret names and the values are the secret values passed in the command
+ *    line arguments.
+ */
+function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; parsedSecrets: EnvValues } {
+  /**
    * Check if the required keys for creating the environment variables are present
-   * in the command line arguments object.
+   * in the command line arguments object. If any of them are missing, throw an
+   * error.
    */
   const missingKeys = ['secrets', 'base_ref', 'ref_name', 'repo_owner'].filter((key) => !(key in args));
   if (missingKeys.length > 0) {
@@ -113,49 +213,9 @@ export default function createENV(args: EnvValues, nextConfig: EnvValues): void 
     console.error(`Missing Github secrets in next.config.js: ${missingSecrets.join(', ')}`);
   }
 
-  /**
-   * Create an object of environment variables based on the values passed in the
-   * command line arguments object. Add the version of the application from the
-   * `package.json` file to the environment variables.
-   */
-  const env: EnvValues = {
-    ENV: ENV,
-    VERSION: appVersion,
-  };
-
-  /**
-   * Add the environment variables from the `next.config.js` file to the environment
-   * variables.
-   */
-  for (const key of Object.keys(nextConfig.env)) {
-    if (args[key]) {
-      env[key] = (args[key] as string) || '';
-    } else if (key === 'TURSO_CONNECTION_URL') {
-      env[key] = `libsql://${ENV.toLowerCase()}-${args.repo_owner}.turso.io`;
-    }
-  }
-
-  /**
-   * Add the secrets from the `next.config.js` file to the environment variables.
-   * The function will only add the secrets if they are defined in the command line
-   * arguments too.
-   */
-  for (const key of Object.keys(parsedSecrets)) {
-    if (key.includes(`_${env.ENV}`)) {
-      env[key.replace(`_${env.ENV}`, '')] = parsedSecrets[key];
-    }
-  }
-
-  // Create an environment variables file (`.env`) based on the environment
-  // variables passed in the command line arguments object and the secrets
-  // defined in `next.config.js`. The file will be saved in the root of the
-  // project.
-  const envContent = Object.keys(env)
-    .map((key) => `${key}=${env[key]}`)
-    .join('\n');
-
-  require('node:fs').writeFileSync('./.env', envContent);
+  return { ENV, parsedSecrets };
 }
+
 
 if (process.env.NODE_ENV !== 'test') {
   const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
