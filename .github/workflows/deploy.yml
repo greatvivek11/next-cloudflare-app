@@ -7,8 +7,8 @@ on:
     types: [opened, synchronize]
     branches: ["development", "preview"]
 env:
-  vars: ${{ vars }}
-  secrets: ${{ secrets }}
+  vars: ${{ toJson(vars) }}
+  secrets: ${{ toJson(secrets) }}
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:

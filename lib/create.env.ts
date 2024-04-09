@@ -59,15 +59,23 @@ export default function createENV(
       `Required configurations not passed from command npm run env. Missing keys are: ${missingKeys.join(', ')}`
     );
   }
-  const parsedVars = JSON.parse(args.vars);
-  const parsedSecrets = JSON.parse(args.secrets);
+  const parsedVars = JSON.parse(args.vars) as EnvValues;
+  const parsedSecrets = JSON.parse(args.secrets) as EnvValues;
 
   const missingSecrets = Object.keys(parsedSecrets).filter(
     (k) => !Object.keys(nextConfig.env).includes(k.replace(`_${env.ENV}`, ''))
   );
   if (missingSecrets.length > 0) {
-    throw new Error(`Missing secrets in next.config.js: ${missingSecrets.join(', ')}`);
+    throw new Error(`Missing Github secrets in next.config.js: ${missingSecrets.join(', ')}`);
   }
+
+  const missingVars = Object.keys(parsedVars).filter(
+    (k) => !Object.keys(nextConfig.env).includes(k.replace(`_${env.ENV}`, ''))
+  );
+  if (missingVars.length > 0) {
+    throw new Error(`Missing Github vars in next.config.js: ${missingVars.join(', ')}`);
+  }
+
   const env: EnvValues = {};
 
   if (args.base_ref === 'development' || args.ref_name === 'development') {
