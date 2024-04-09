@@ -1,5 +1,5 @@
-// Test command -  npm run env vars={a:b} secrets="{TURSO_CONNECTION_URL_DEV:smvmsllksdklvlsmvl, TURSO_AUTH_TOKEN_DEV:smsmdvmsvlsdlvmsdvm}" base_ref=development ref_name=development
-const appVersion = require('../../package.json').version;
+// Test command -  npm run env secrets="{\"github_token\": \"***\",\"SNYK_TOKEN\": \"***\",\"CLOUDFLARE_API_TOKEN\": \"***\",\"TURSO_AUTH_TOKEN_DEV\": \"***\",\"CLOUDFLARE_ACCOUNT_ID\": \"***\"}" base_ref=development ref_name=14/merge repo_owner=John
+const appVersion = require('../package.json').version;
 
 // The EnvValues interface defines an object where the keys are strings and the values are also strings.
 export interface EnvValues {
@@ -56,7 +56,7 @@ export default function createENV(args: EnvValues, nextConfig: EnvValues): void 
    * Check if the required keys for creating the environment variables are present
    * in the command line arguments object.
    */
-  const missingKeys = ['vars', 'secrets', 'base_ref', 'ref_name'].filter((key) => !(key in args));
+  const missingKeys = ['secrets', 'base_ref', 'ref_name', 'repo_owner'].filter((key) => !(key in args));
   if (missingKeys.length > 0) {
     throw new Error(
       `Required configurations not passed from command npm run env. Missing keys are: ${missingKeys.join(', ')}`
@@ -110,7 +110,7 @@ export default function createENV(args: EnvValues, nextConfig: EnvValues): void 
     .filter((ps, index, array) => array.indexOf(ps) === index)
     .filter((ps) => !Object.keys(nextConfig.env).includes(ps));
   if (missingSecrets.length > 0) {
-    throw new Error(`Missing Github secrets in next.config.js: ${missingSecrets.join(', ')}`);
+    console.error(`Missing Github secrets in next.config.js: ${missingSecrets.join(', ')}`);
   }
 
   /**
@@ -129,7 +129,9 @@ export default function createENV(args: EnvValues, nextConfig: EnvValues): void 
    */
   for (const key of Object.keys(nextConfig.env)) {
     if (args[key]) {
-      env[key] = args[key] as string;
+      env[key] = (args[key] as string) || '';
+    } else if (key === 'TURSO_CONNECTION_URL') {
+      env[key] = `libsql://${ENV.toLowerCase()}-${args.repo_owner}.turso.io`;
     }
   }
 

@@ -26,7 +26,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Create .env file
-        run: npm run env vars="${{ env.vars }}" secrets="${{ env.secrets }}" base_ref=${{ github.base_ref }} ref_name=${{ github.ref_name }}
+        run: npm run env secrets="${{ env.secrets }}" base_ref=${{ github.base_ref }} ref_name=${{ github.ref_name }}
       - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
