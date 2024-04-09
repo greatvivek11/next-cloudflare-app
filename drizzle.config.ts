@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import type { Config } from 'drizzle-kit';
-import nextConfig from './next.config';
+import nextConfig from './next.config.js';
 
 export default {
   schema: './src/db/schema.ts',

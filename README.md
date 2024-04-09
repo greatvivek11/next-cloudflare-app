@@ -22,6 +22,7 @@ Develop locally
 
 ```bash
 npm i
+touch .env.local // or remove example from .env.local.example 
 npm run dev
 ```
 Build

@@ -39,3 +39,8 @@ next-env.d.ts
 #cloudflare
 .wrangler
 dummy.ts
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+bun.lockb

@@ -22,7 +22,11 @@
         "name": "next"
       }
     ],
+    "baseUrl": "./",
     "paths": {
+      "@/components/*": [
+        "components/*"
+      ],
       "@/*": [
         "./*"
       ]
@@ -37,8 +41,9 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "node_modules/@types/node/"
-  ],
+    "node_modules/@types/node/",
+    "next.config.js"
+, "lib/deploy.ts"  ],
   "exclude": [
     "node_modules"
   ]

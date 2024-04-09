@@ -1,4 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
 
 const ext = ['ts', 'tsx', 'js', 'jsx'];
 
