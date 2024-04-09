@@ -69,12 +69,14 @@ export default function createENV(
     throw new Error(`Missing Github secrets in next.config.js: ${missingSecrets.join(', ')}`);
   }
 
-  const missingVars = Object.keys(parsedVars).filter(
-    (k) => !Object.keys(nextConfig.env).includes(k.replace(`_${env.ENV}`, ''))
-  );
-  if (missingVars.length > 0) {
-    throw new Error(`Missing Github vars in next.config.js: ${missingVars.join(', ')}`);
-  }
+  /* Comment unnecessary code if not needed.
+    const missingVars = Object.keys(parsedVars).filter(
+      (k) => !Object.keys(nextConfig.env).includes(k.replace(`_${env.ENV}`, ''))
+    );
+    if (missingVars.length > 0) {
+      throw new Error(`Missing Github vars in next.config.js: ${missingVars.join(', ')}`);
+    }
+  */
 
   const env: EnvValues = {};
 
