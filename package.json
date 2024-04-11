@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "predev": "npm-run-all biome build-env",
-    "dev": "dev --turbo",
+    "dev": "next dev --turbo",
     "prebuild": "npm-run-all biome ts-check code-check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "preview": "npx @cloudflare/next-on-pages && wrangler pages dev .vercel/output/static",
+    "pages:build": "npx @cloudflare/next-on-pages",
+    "preview": "npm run pages:build && wrangler pages dev .vercel/output/static",
     "deploy": "npx tsx lib/deploy.ts",
     "generate:sql": "drizzle-kit generate:sqlite --schema=./db/schema.ts",
     "migrations": "npm run export-env && npx tsx db/migrate.ts",
@@ -20,7 +21,7 @@
     "export-env": "export $(cat .env.local | xargs)",
     "test:e2e": "playwright test",
     "test": "set NODE_ENV=test && jest --coverage --ci",
-    "vs:extensions":"npx json5 .vscode/extensions.json | npx json-cli-tool --path=recommendations --output=newline | xargs -L 1 code --install-extension"
+    "vs:extensions": "npx json5 .vscode/extensions.json | npx json-cli-tool --path=recommendations --output=newline | xargs -L 1 code --install-extension"
   },
   "dependencies": {
     "@libsql/client": "^0.5.6",
