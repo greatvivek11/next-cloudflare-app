@@ -27,7 +27,7 @@ export default function generateDeployCommand({ baseRef, refName, sha, message }
   console.log(deploymentCommand);
 
   // Execute the deployment command using `child_process.exec`.
-  exec(deploymentCommand, (error, stdout, stderr) => {
+  exec(deploymentCommand, (error, stdout) => {
     if (error) {
       console.error(`Deployment ERROR: ${error}`);
       return;
@@ -39,7 +39,7 @@ export default function generateDeployCommand({ baseRef, refName, sha, message }
 if (process.env.NODE_ENV !== 'test') {
   const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
     const [key, value] = arg.split('=');
-    acc[key] = value;
+    if (key && value) acc[key] = value;
     return acc;
   }, {});
 

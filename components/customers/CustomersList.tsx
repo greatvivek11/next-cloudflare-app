@@ -2,7 +2,7 @@ import Loader from '@/components/ui/loader';
 import { EditCustomer } from './Forms/EditCustomer';
 import { GetCustomers } from './action';
 
-const CustomersList = async ({ searchKeyword }: { searchKeyword: string }) => {
+const CustomersList = async ({ searchKeyword }: { searchKeyword?: string }) => {
   const customers = await GetCustomers(searchKeyword);
   return (
     <div className="flex cotainer justify-center">

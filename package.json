@@ -3,24 +3,24 @@
   "version": "0.4.1",
   "private": true,
   "scripts": {
-    "predev": "npm run biome && npm run ts-check && npm run code-check",
-    "dev": "next dev --turbo",
-    "prebuild": "npm run biome && npm run ts-check && npm run code-check && env NODE_ENV=test npm test --ci",
+    "predev": "npm-run-all biome build-env",
+    "dev": "dev --turbo",
+    "prebuild": "npm-run-all biome ts-check code-check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "pages:build": "npx @cloudflare/next-on-pages",
-    "preview": "npm run pages:build && wrangler pages dev .vercel/output/static",
+    "preview": "npx @cloudflare/next-on-pages && wrangler pages dev .vercel/output/static",
     "deploy": "npx tsx lib/deploy.ts",
     "generate:sql": "drizzle-kit generate:sqlite --schema=./db/schema.ts",
-    "migrations": "export $(cat .env | xargs) && npx tsx db/migrate.ts",
+    "migrations": "npm run export-env && npx tsx db/migrate.ts",
     "biome": "npx biome check ./app",
-    "debug": "export $(cat .env.local | xargs) && npx tsx dummy.ts",
-    "ts-check": "npx tsc --noEmit",
+    "ts-check": "npx tsc",
     "code-check": "npx tsx lib/check.ts",
-    "env": "npx tsx lib/create.env.ts",
+    "build-env": "npx tsx lib/create.env.ts",
+    "export-env": "export $(cat .env.local | xargs)",
     "test:e2e": "playwright test",
-    "test": "jest --coverage"
+    "test": "set NODE_ENV=test && jest --coverage --ci",
+    "vs:extensions":"npx json5 .vscode/extensions.json | npx json-cli-tool --path=recommendations --output=newline | xargs -L 1 code --install-extension"
   },
   "dependencies": {
     "@libsql/client": "^0.5.6",
@@ -28,8 +28,7 @@
     "jotai": "^2.7.2",
     "next": "14.1.0",
     "react": "^18",
-    "react-dom": "^18",
-    "zod": "^3.22.4"
+    "react-dom": "^18"
   },
   "devDependencies": {
     "@biomejs/biome": "1.6.3",
@@ -61,6 +60,7 @@
     "jest-environment-jsdom": "^29.7.0",
     "lucide-react": "^0.364.0",
     "next-themes": "^0.3.0",
+    "npm-run-all": "^4.1.5",
     "postcss": "^8",
     "react-error-boundary": "^4.0.13",
     "react-icons": "^5.0.1",
@@ -72,6 +72,7 @@
     "tsx": "^4.7.2",
     "typescript": "^5.4.0",
     "vercel": "^33.5.3",
-    "wrangler": "^3.32.0"
+    "wrangler": "^3.32.0",
+    "zod": "^3.22.4"
   }
 }

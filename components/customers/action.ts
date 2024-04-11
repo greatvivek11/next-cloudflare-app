@@ -5,7 +5,6 @@ import { eq, like } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { Route_Customers } from '../../app/constants';
-import type { Customer } from './Customer';
 
 export interface ActionResponse {
   success: boolean;
@@ -32,7 +31,7 @@ export const GetCustomers = async (keyword?: string): Promise<Customer[] | undef
   }
 };
 
-export const AddCustomer = async (prevState: unknown, formData: FormData): Promise<ActionResponse> => {
+export const AddCustomer = async (_prevState: unknown, formData: FormData): Promise<ActionResponse> => {
   const zschema = z.object({
     CompanyName: z.string().min(1),
     ContactName: z.string().min(1),

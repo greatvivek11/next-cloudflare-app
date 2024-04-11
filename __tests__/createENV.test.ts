@@ -4,7 +4,7 @@ describe('createENV function', () => {
   it('should create environment variables when all required keys are present', () => {
     const args = {
       vars: 'value',
-      secrets: '{TURSO_CONNECTION_URL_DEV:smvmsllksdklvlsmvl, TURSO_AUTH_TOKEN_DEV:smsmdvmsvlsdlvmsdvm}',
+      secrets: '{\"TURSO_AUTH_TOKEN_DEV\": \"*\**\",\"CLOUDFLARE_API_TOKEN\": \"***\",\"CLOUDFLARE_ACCOUNT_ID\": \"***\"}',
       base_ref: 'development',
       ref_name: 'development',
       repo_owner: 'user',

@@ -15,6 +15,7 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`c3`](https:
 10. Zod (Schema validation) - [Zod](https://zod.dev/?id=basic-usage)
 11. Auto app versioning.
 12. CI/CD using Github Actions.
+13. Debug in VSCode using MSEdge browser (in VS or externally).
 
 ## Getting Started
 
@@ -40,6 +41,7 @@ npm run deploy
 ## Guidelines
 1. Use .editorconfig for consistent dev exp across teams
 2. Use same .vscode workspace settings.
+3. Applies the recommended VS extensions automatically.
 
 ## Docs
 1. [NextJS 14](docs/NextJS14.md)

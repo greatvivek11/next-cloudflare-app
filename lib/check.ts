@@ -1,5 +1,4 @@
 import { readFile, readdir } from 'node:fs/promises';
-import path from 'node:path';
 
 const ext = ['ts', 'tsx', 'js', 'jsx'];
 
@@ -10,12 +9,12 @@ async function check() {
     try {
       const files = await getFilteredFiles(path);
       await checkFiles(files, path);
-      console.timeEnd('check');
-      return "All good! Don't forget to commit your changes.👍";
     } catch (error) {
       throw new Error(`Error while checking files in ${path}: ${error}`);
     }
   }
+  console.timeEnd('check');
+  return "All good! Don't forget to commit your changes.👍";
 }
 
 async function getFilteredFiles(path: string): Promise<string[]> {
