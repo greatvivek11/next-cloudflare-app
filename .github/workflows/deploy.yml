@@ -46,7 +46,7 @@ jobs:
         uses: dorny/test-reporter@v1
         with:
           name: JEST Tests # Name of the check run which will be created
-          path: '*.xml' # Path to test results
+          path: 'reports/*.xml' # Path to test results
           reporter: jest-junit # Format of test results
           artifact: test-results
       - name: Build App

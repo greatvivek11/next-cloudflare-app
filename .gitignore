@@ -44,3 +44,4 @@ dummy.ts
 /blob-report/
 /playwright/.cache/
 bun.lockb
+/reports
