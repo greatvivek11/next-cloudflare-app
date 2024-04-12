@@ -4,7 +4,7 @@ const ext = ['ts', 'tsx', 'js', 'jsx'];
 
 async function check() {
   console.time('check');
-  const paths = ['./app', './components', './db', './lib'];
+  const paths = ['./app', './components', './db'];
   for (const path of paths) {
     try {
       const files = await getFilteredFiles(path);

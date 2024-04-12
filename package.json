@@ -3,9 +3,9 @@
   "version": "0.4.1",
   "private": true,
   "scripts": {
-    "predev": "npm-run-all biome build-env",
+    "predev": "npm-run-all biome ts-check code-check build-env",
     "dev": "next dev --turbo",
-    "prebuild": "npm-run-all biome ts-check code-check",
+    "prebuild": "npm-run-all biome ts-check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
