@@ -61,7 +61,7 @@ jobs:
             base_ref=${{ github.base_ref }} \
             ref_name=${{ github.ref_name }} \
             sha=${{ github.event.pull_request.head.sha || github.sha }} \
-            message=${{ github.event.head_commit.message || steps.get_head_commit_message.outputs.HEAD_COMMIT_MESSAGE }}
+            message="${{ github.event.head_commit.message || steps.get_head_commit_message.outputs.HEAD_COMMIT_MESSAGE }}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
