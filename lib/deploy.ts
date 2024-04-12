@@ -15,10 +15,10 @@ import type { EnvValues } from './create.env';
  *
  * @param env The environment variables passed in from the user's command line.
  */
-export default function generateDeployCommand({ baseRef, refName, sha, message }: EnvValues): void {
-  // If the ref name starts with feature/, release/ or fix/, we use the base ref (the base branch)
+export default function generateDeployCommand({ head_ref, refName, sha, message }: EnvValues): void {
+  // If the ref name starts with feature/, release/ or fix/, we use the head_ref (the head branch)
   // as the branch name. Otherwise, we use the ref name as is.
-  const branch = baseRef && ['feature/', 'release/', 'fix/'].includes(refName as string) ? baseRef : refName;
+  const branch = ['feature/', 'release/', 'fix/'].includes(head_ref as string) ? head_ref : refName;
 
   // The deployment command uses the `wrangler pages deploy` command to deploy the static assets to Cloudflare Pages.
   const deploymentCommand = `npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --branch ${branch} --commit-hash ${sha} --commit-message "${message}"`;

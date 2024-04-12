@@ -156,6 +156,7 @@ function createEnvConfig(ENV: EnvKey, nextConfig: EnvValues, args: EnvValues, pa
  *    line arguments.
  */
 function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; parsedSecrets: EnvValues } {
+  console.log(args);
   /**
    * Check if the required keys for creating the environment variables are present
    * in the command line arguments object. If any of them are missing, throw an
@@ -194,6 +195,7 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * values.
    */
   const parsedSecrets = args.secrets as EnvValues;
+  console.log(parsedSecrets);
 
   /**
    * Check if any of the secrets passed in the command line arguments are not

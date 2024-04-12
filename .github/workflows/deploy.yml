@@ -34,8 +34,8 @@ jobs:
         run: npm ci
       - name: Build .env file
         run: |
-          npx tsx lib/create.env.ts \
-            secrets="${{ env.secrets }}" \
+          npm run build-env lib/create.env.ts \
+            secrets=${{ env.secrets }} \
             base_ref=${{ github.base_ref }} \
             ref_name=${{ github.ref_name }} \
             repo_owner=${{ github.repository_owner }}
@@ -49,13 +49,11 @@ jobs:
           path: coverage/*.xml # Path to test results
           reporter: jest-junit # Format of test results
       - name: Build App
-        if: success() || failure() # run this step even if previous steps failed
         run: npm run pages:build
       - name: Deploy
-        if: success() || failure() # run this step even if previous steps failed
         run: |
           npm run deploy \
-            base_ref=${{ github.base_ref }} \
+            head_ref=${{ github.head_ref }} \
             ref_name=${{ github.ref_name }} \
             sha=${{ github.event.pull_request.head.sha || github.sha }} \
             message=${{ github.event.head_commit.message || github.event.pull_request.commits.head.message }}
