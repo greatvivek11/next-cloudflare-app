@@ -161,6 +161,7 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * in the command line arguments object. If any of them are missing, throw an
    * error.
    */
+  console.log(args);
   const missingKeys = ['secrets', 'base_ref', 'ref_name', 'repo_owner'].filter((key) => !(key in args));
   if (missingKeys.length > 0) {
     throw new Error(
@@ -193,7 +194,8 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * an object where the keys are the secret names and the values are the secret
    * values.
    */
-  const parsedSecrets = JSON.parse(args.secrets as string) as EnvValues;
+  const parsedSecrets = args.secrets as EnvValues;
+  console.log(parsedSecrets);
 
   /**
    * Check if any of the secrets passed in the command line arguments are not
@@ -206,6 +208,7 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
     .filter((ps) => !Object.keys(nextConfig.env as EnvValues).includes(ps));
   if (missingSecrets.length > 0) {
     console.error(`Missing Github secrets in next.config.js: ${missingSecrets.join(', ')}`);
+    // Optionally throw an error if next.config.js doesn't match your GH secrets
   }
 
   return { ENV, parsedSecrets };
@@ -228,7 +231,7 @@ if (process.env.NODE_ENV === 'development') {
 
   writeFileSync('./.env.local', envContent);
 } else if (process.env.NODE_ENV !== 'test') {
-  console.log(process.env.NODE_ENV);
+  console.log('NODE_ENV',process.env.NODE_ENV);
   const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
     const [key, value] = arg.split('=');
     if (key && value) acc[key] = value;
