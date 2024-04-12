@@ -70,6 +70,8 @@ export default function createENV(args: EnvValues, nextConfig: EnvValues): void 
    */
   const envContent = createEnvConfig(ENV, nextConfig, args, parsedSecrets);
 
+  console.log(envContent);
+
   /**
    * Write the environment variables to a file called `.env` in the project root
    * directory.
