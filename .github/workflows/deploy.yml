@@ -34,7 +34,8 @@ jobs:
         run: npm ci
       - name: Build .env file
         run: |
-          npx tsx lib/create.env.ts secrets="${{ env.secrets }}" \
+          npx tsx lib/create.env.ts \
+            secrets="${{ env.secrets }}" \
             base_ref=${{ github.base_ref }} \
             ref_name=${{ github.ref_name }} \
             repo_owner=${{ github.repository_owner }}
