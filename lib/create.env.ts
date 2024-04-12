@@ -227,7 +227,8 @@ if (process.env.NODE_ENV === 'development') {
     .join('\n');
 
   writeFileSync('./.env.local', envContent);
-} else if (process.env.NODE_ENV === 'production') {
+} else if (process.env.NODE_ENV !== 'test') {
+  console.log(process.env.NODE_ENV);
   const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
     const [key, value] = arg.split('=');
     if (key && value) acc[key] = value;
@@ -237,4 +238,3 @@ if (process.env.NODE_ENV === 'development') {
   // Create the environment variables file based on the command line arguments
   createENV(args, require('../next.config.js'));
 }
-// omitting the case when NODE_ENV==="test"
