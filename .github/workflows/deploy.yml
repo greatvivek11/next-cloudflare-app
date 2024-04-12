@@ -49,6 +49,12 @@ jobs:
         run: npm run test
       - name: Build App
         run: npm run pages:build
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: ".vercel/output/static"
+          retention-days: 7
       - name: Deploy
         run: |
           npm run deploy \
@@ -64,23 +70,25 @@ jobs:
         uses: dorny/test-reporter@v1
         with:
           name: JEST Tests # Name of the check run which will be created
-          path: 'reports/*.xml' # Path to test results
+          path: "./reports/*.xml" # Path to test results
           reporter: jest-junit # Format of test results
           artifact: test-results
           fail-on-empty: false
           fail-on-error: false
-          working-directory: '.'
+          working-directory: "."
   playwright:
     name: Playwright
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
     needs: deploy
     timeout-minutes: 2
     steps:
-      - name: Use Node.js 20 
+      - uses: actions/checkout@v4
+      - name: Use Node.js 20
         uses: actions/setup-node@v4
-        with: 
-          node-version: 20 
-          cache: 'npm'
+        with:
+          node-version: 20
+          cache: "npm"
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
       - name: Output deployment url
@@ -109,16 +117,20 @@ jobs:
     needs: deploy
     steps:
       - uses: actions/checkout@v4
-      - name: Use Node.js 20 
+      - name: Use Node.js 20
         uses: actions/setup-node@v4
-        with: 
-          node-version: 20 
-          cache: 'npm'
-      - name: npm install, build 
-        run: | 
-          npm install 
-      - name: run Lighthouse CI 
-        run: | 
+        with:
+          node-version: 20
+          cache: "npm"
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: build
+      - name: npm install, build
+        run: |
+          npm install
+      - name: run Lighthouse CI
+        run: |
           npm install -g @lhci/cli@0.12.x 
           npm install puppeteer
           lhci autorun
