@@ -25,13 +25,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Build .env file
-        run: |
-          npm run build-env \
-            secrets="${{ env.secrets }}" \
-            base_ref=${{ github.base_ref }} \
-            ref_name=${{ github.ref_name }} \
-            repo_owner=${{ github.repository_owner }}
       - name: Setup Node 20
         uses: actions/setup-node@v4
         with:
@@ -39,6 +32,14 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
+      - name: Build .env file
+        run: |
+          npm run build-env \
+            secrets="${{ env.secrets }}" \
+            base_ref=${{ github.base_ref }} \
+            ref_name=${{ github.ref_name }} \
+            repo_owner=${{ github.repository_owner }}
+      
       - name: Build App
         run: npm run pages:build
       - name: Test Report
