@@ -5,7 +5,7 @@
   "author": "Vivek Kaushik",
   "license": "MIT",
   "scripts": {
-    "predev": "npm-run-all biome code-check build-env",
+    "predev": "npm-run-all biome tsc code-check build-env",
     "dev": "next dev --turbo",
     "prebuild": "npm-run-all biome tsc code-check",
     "build": "next build",
@@ -17,6 +17,7 @@
     "generate:sql": "drizzle-kit generate:sqlite --schema=./db/schema.ts",
     "migrations": "npm run export-env && tsx db/migrate.ts",
     "biome": "biome check ./app",
+    "tsc": "tsc --noEmit",
     "code-check": "tsx lib/check.ts",
     "build-env": "tsx lib/create.env.ts",
     "export-env": "export $(cat .env.local | xargs)",
