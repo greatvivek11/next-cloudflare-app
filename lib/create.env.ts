@@ -56,6 +56,7 @@ const appVersion = require('../package.json').version;
  * @returns {void}
  */
 export default function createENV(args: EnvValues, nextConfig: EnvValues): void {
+  console.log(args);
   /**
    * Validate the command line arguments and the Next.js configuration object to make
    * sure that the required keys are present and the environment variables passed
@@ -193,16 +194,8 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * an object where the keys are the secret names and the values are the secret
    * values.
    */
-  const parsedSecrets = (args.secrets as string)
-    ?.slice(1, -1)
-    .split(',')
-    .reduce((acc, s) => {
-      const [key, value] = s.split(':');
-      if (key && value) acc[key] = value.trim();
-      return acc;
-    },{} as EnvValues);
-  console.log(parsedSecrets);
-  
+  const stringifiedSecrets = JSON.stringify(args.secrets as EnvValues);
+  const parsedSecrets = JSON.parse(stringifiedSecrets);
 
   /**
    * Check if any of the secrets passed in the command line arguments are not

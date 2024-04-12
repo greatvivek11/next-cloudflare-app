@@ -49,9 +49,10 @@ jobs:
           path: coverage/*.xml # Path to test results
           reporter: jest-junit # Format of test results
       - name: Build App
-        if: success() || failure() # run this step even if previous step failed
+        if: success() || failure() # run this step even if previous steps failed
         run: npm run pages:build
       - name: Deploy
+        if: success() || failure() # run this step even if previous steps failed
         run: |
           npm run deploy \
             base_ref=${{ github.base_ref }} \
