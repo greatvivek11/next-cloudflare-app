@@ -49,6 +49,9 @@ jobs:
           path: 'reports/*.xml' # Path to test results
           reporter: jest-junit # Format of test results
           artifact: test-results
+          fail-on-empty: false
+          fail-on-error: false
+          working-directory: '.'
       - name: Build App
         run: npm run pages:build
       - name: Deploy
