@@ -45,3 +45,6 @@ dummy.ts
 /playwright/.cache/
 bun.lockb
 /reports
+.lighthouseci
+.swc
+db.sql

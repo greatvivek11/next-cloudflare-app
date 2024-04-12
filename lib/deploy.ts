@@ -15,10 +15,14 @@ import type { EnvValues } from './create.env';
  *
  * @param env The environment variables passed in from the user's command line.
  */
-export default function generateDeployCommand({ head_ref, refName, sha, message }: EnvValues): void {
-  // If the ref name starts with feature/, release/ or fix/, we use the head_ref (the head branch)
-  // as the branch name. Otherwise, we use the ref name as is.
-  const branch = ['feature/', 'release/', 'fix/'].includes(head_ref as string) ? head_ref : refName;
+export default function generateDeployCommand({
+  base_ref,
+  refName,
+  sha,
+  message,
+}: { base_ref: string; refName: string; sha: string; message: string }): void {
+  // If the `base_ref` is not provided, use the `refName` as the branch name.
+  const branch = base_ref ?? refName;
 
   // The deployment command uses the `wrangler pages deploy` command to deploy the static assets to Cloudflare Pages.
   const deploymentCommand = `npx wrangler pages deploy .vercel/output/static --project-name next-cloudflare-app --branch ${branch} --commit-hash ${sha} --commit-message "${message}"`;
@@ -45,5 +49,5 @@ if (process.env.NODE_ENV !== 'test') {
 
   // The deploy script is only called from the GitHub Actions workflow and is passed in the required environment variables as arguments.
   // The arguments are parsed and used to construct the deployment command which is then executed.
-  generateDeployCommand(args);
+  generateDeployCommand(args as { base_ref: string; refName: string; sha: string; message: string });
 }
