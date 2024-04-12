@@ -194,7 +194,16 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * an object where the keys are the secret names and the values are the secret
    * values.
    */
-  const parsedSecrets = args.secrets as EnvValues;
+  const parsedSecrets = (args.secrets as string)
+    .split('+')
+    .slice(1, -1)
+    .map((s) => (s.includes(',\n') ? s.replace(',\n', '') : s.trim()))
+    .reduce((acc: EnvValues, curr) => {
+      const [key, value] = curr.split('=');
+      if (key && value) acc[key] = value;
+      return acc;
+    }, {});
+    
   console.log(parsedSecrets);
 
   /**
