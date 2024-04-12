@@ -1,11 +1,11 @@
-// Test command -  npm run env secrets="{\"github_token\": \"***\",\"SNYK_TOKEN\": \"***\",\"CLOUDFLARE_API_TOKEN\": \"***\",\"TURSO_AUTH_TOKEN_DEV\": \"***\",\"CLOUDFLARE_ACCOUNT_ID\": \"***\"}" base_ref=development ref_name=14/merge repo_owner=John
+// Test command -  npm run build-env secrets="{TURSO_AUTH_TOKEN_DEV: \"snjknvskdnvsdnv\",TURSO_AUTH_TOKEN_PROD: \"snjknvskdnvsSDVSDVSDdnv\"}" base_ref=development ref_name=14/merge repo_owner=John
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
 // The EnvValues interface defines an object where the keys are strings and the values are also strings.
-export interface EnvValues {
+export type EnvValues = {
   [key: string]: string | EnvValues;
-}
+} & object;
 
 export enum EnvKey {
   VARS = 'vars',
@@ -161,7 +161,6 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * in the command line arguments object. If any of them are missing, throw an
    * error.
    */
-  console.log(args);
   const missingKeys = ['secrets', 'base_ref', 'ref_name', 'repo_owner'].filter((key) => !(key in args));
   if (missingKeys.length > 0) {
     throw new Error(
@@ -194,8 +193,16 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * an object where the keys are the secret names and the values are the secret
    * values.
    */
-  const parsedSecrets = args.secrets as EnvValues;
+  const parsedSecrets = (args.secrets as string)
+    ?.slice(1, -1)
+    .split(',')
+    .reduce((acc, s) => {
+      const [key, value] = s.split(':');
+      if (key && value) acc[key] = value.trim();
+      return acc;
+    },{} as EnvValues);
   console.log(parsedSecrets);
+  
 
   /**
    * Check if any of the secrets passed in the command line arguments are not
@@ -231,7 +238,6 @@ if (process.env.NODE_ENV === 'development') {
 
   writeFileSync('./.env.local', envContent);
 } else if (process.env.NODE_ENV !== 'test') {
-  console.log('NODE_ENV',process.env.NODE_ENV);
   const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
     const [key, value] = arg.split('=');
     if (key && value) acc[key] = value;

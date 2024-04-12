@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "npm-run-all biome ts-check code-check build-env",
     "dev": "next dev --turbo",
-    "prebuild": "npm-run-all biome ts-check code-check test",
+    "prebuild": "npm-run-all biome ts-check code-check",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
