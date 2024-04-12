@@ -108,7 +108,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     needs: deploy
-    timeout-minutes: 2
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js 20
@@ -129,6 +129,8 @@ jobs:
             else
             echo 'deployment_url=https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
           fi
+      - name: Build App
+        run: npm run build
       - name: Run Playwright tests
         run: npx playwright test
         env:
@@ -142,7 +144,7 @@ jobs:
   lighthouse-ci:
     name: Lighthouse
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 10
     needs: deploy
     steps:
       - uses: actions/checkout@v4
