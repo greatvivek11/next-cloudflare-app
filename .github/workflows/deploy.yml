@@ -55,7 +55,7 @@ jobs:
             base_ref=${{ github.base_ref }} \
             ref_name=${{ github.ref_name }} \
             sha=${{ github.event.pull_request.head.sha || github.sha }} \
-            message=${{ github.event.head_commit.message || steps.get_head_commit_message.outputs }}
+            message=${{ github.event.head_commit.message || steps.get_head_commit_message.outputs.HEAD_COMMIT_MESSAGE }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -88,14 +88,14 @@ jobs:
         run: |
           if [[ -z "${{ github.base_ref }}" ]]
             then
-            echo 'https://next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
+            echo 'deployment_url=https://next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
             else
-            echo 'https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
+            echo 'deployment_url=https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
           fi
       - name: Run Playwright tests
         run: npx playwright test
         env:
-          PLAYWRIGHT_TEST_BASE_URL: ${{ steps.deployment_url.outputs }}
+          PLAYWRIGHT_TEST_BASE_URL: ${{ steps.deployment_url.outputs.deployment_url }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -120,6 +120,7 @@ jobs:
       - name: run Lighthouse CI 
         run: | 
           npm install -g @lhci/cli@0.12.x 
+          npm install puppeteer
           lhci autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
