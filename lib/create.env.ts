@@ -164,7 +164,7 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
   const missingKeys = ['secrets', 'base_ref', 'ref_name', 'repo_owner'].filter((key) => !(key in args));
   if (missingKeys.length > 0) {
     throw new Error(
-      `Required configurations not passed from command npm run env. Missing keys are: ${missingKeys.join(', ')}`
+      `Required configurations not passed from command npm run build-env. Missing keys are: ${missingKeys.join(', ')}`
     );
   }
 
@@ -211,18 +211,6 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
   return { ENV, parsedSecrets };
 }
 
-if (process.env.NODE_ENV !== 'test') {
-  console.log(process.env.NODE_ENV);
-  const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
-    const [key, value] = arg.split('=');
-    if (key && value) acc[key] = value;
-    return acc;
-  }, {});
-
-  // Create the environment variables file based on the command line arguments
-  createENV(args, require('../next.config.js'));
-}
-
 if (process.env.NODE_ENV === 'development') {
   const env = {} as EnvValues;
   const file = readFileSync('.env.local', 'utf8');
@@ -239,4 +227,14 @@ if (process.env.NODE_ENV === 'development') {
     .join('\n');
 
   writeFileSync('./.env.local', envContent);
+} else if (process.env.NODE_ENV === 'production') {
+  const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
+    const [key, value] = arg.split('=');
+    if (key && value) acc[key] = value;
+    return acc;
+  }, {});
+
+  // Create the environment variables file based on the command line arguments
+  createENV(args, require('../next.config.js'));
 }
+// omitting the case when NODE_ENV==="test"

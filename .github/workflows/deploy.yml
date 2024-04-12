@@ -25,9 +25,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Create .env file
+      - name: Build .env file
         run: |
-          npm run env \
+          npm run build-env \
             secrets="${{ env.secrets }}" \
             base_ref=${{ github.base_ref }} \
             ref_name=${{ github.ref_name }} \
