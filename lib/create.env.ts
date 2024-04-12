@@ -1,4 +1,4 @@
-// Test command -  npm run build-env secrets="{\n' +'  CLOUDFLARE_API_TOKEN: ***,\n' +'  CLOUDFLARE_ACCOUNT_ID: ***,\n' +'  SNYK_TOKEN: ***,\n' +'  github_token: ***,\n' +'  TURSO_AUTH_TOKEN_PROD: ***,' +'  TURSO_AUTH_TOKEN_DEV: ***' +'}" base_ref=development ref_name=14/merge repo_owner=John
+// Test command -  npx tsx lib/create.env.ts secrets: "{\n' +'  CLOUDFLARE_ACCOUNT_ID: ***,\n' +'  SNYK_TOKEN: ***,\n' +'  CLOUDFLARE_API_TOKEN: ***,\n' +'  TURSO_AUTH_TOKEN_DEV: ***' +'  github_token: ***,\n' +'  TURSO_AUTH_TOKEN_PROD: ***' +'}",base_ref: 'development',ref_name: '14/merge',repo_owner: 'greatvivek11'
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -195,15 +195,15 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * values.
    */
   const parsedSecrets = (args.secrets as string)
-    .split('+')
-    .slice(1, -1)
-    .map((s) => (s.includes(',\n') ? s.replace(',\n', '') : s.trim()))
-    .reduce((acc: EnvValues, curr) => {
-      const [key, value] = curr.split('=');
-      if (key && value) acc[key] = value;
-      return acc;
-    }, {});
-    
+  .split('\n')
+  .slice(1, -1)
+  .map((s) => (s.includes(',') ? s.replace(',', '').trim() : s.trim()))
+  .reduce((acc: EnvValues, curr) => {
+    const [key, value] = curr.split(':');
+    if (key && value) acc[key] = value;
+    return acc;
+  }, {});
+
   console.log(parsedSecrets);
 
   /**

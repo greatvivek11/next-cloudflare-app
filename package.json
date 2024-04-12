@@ -20,7 +20,7 @@
     "build-env": "npx tsx lib/create.env.ts",
     "export-env": "export $(cat .env.local | xargs)",
     "test:e2e": "playwright test",
-    "test": "NODE_ENV=test jest --coverage --ci",
+    "test": "NODE_ENV=test jest --coverage --ci --reporters=default --reporters=jest-junit",
     "vs:extensions": "npx json5 .vscode/extensions.json | npx json-cli-tool --path=recommendations --output=newline | xargs -L 1 code --install-extension"
   },
   "dependencies": {
@@ -74,6 +74,16 @@
     "typescript": "^5.4.0",
     "vercel": "^33.5.3",
     "wrangler": "^3.32.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "jest-junit": "^12.0.0"
+  },
+  "jest-junit": {
+    "outputDirectory": "reports",
+    "outputName": "jest-junit.xml",
+    "ancestorSeparator": " › ",
+    "uniqueOutputName": "false",
+    "suiteNameTemplate": "",
+    "classNameTemplate": "{classname}",
+    "titleTemplate": "{title}"
   }
 }
