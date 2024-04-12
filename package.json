@@ -20,7 +20,7 @@
     "build-env": "npx tsx lib/create.env.ts",
     "export-env": "export $(cat .env.local | xargs)",
     "test:e2e": "playwright test",
-    "test": "set NODE_ENV=test && jest --coverage --ci",
+    "test": "set NODE_ENV=test jest --coverage --ci",
     "vs:extensions": "npx json5 .vscode/extensions.json | npx json-cli-tool --path=recommendations --output=newline | xargs -L 1 code --install-extension"
   },
   "dependencies": {
