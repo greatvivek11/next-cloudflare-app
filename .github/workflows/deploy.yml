@@ -34,7 +34,7 @@ jobs:
         run: npm ci
       - name: Build .env file
         run: |
-          npm run build-env \
+          npx tsx lib/create.env.ts \
             secrets="${{ env.secrets }}" \
             base_ref=${{ github.base_ref }} \
             ref_name=${{ github.ref_name }} \
@@ -59,6 +59,9 @@ jobs:
             ref_name=${{ github.ref_name }} \
             sha=${{ github.event.pull_request.head.sha || github.sha }} \
             message=${{ github.event.head_commit.message || github.event.pull_request.commits.head.message }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
   playwright:
     name: Playwright
     runs-on: ubuntu-latest

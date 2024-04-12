@@ -1,4 +1,4 @@
-// Test command -  npm run build-env secrets="{TURSO_AUTH_TOKEN_DEV: \"snjknvskdnvsdnv\",TURSO_AUTH_TOKEN_PROD: \"snjknvskdnvsSDVSDVSDdnv\"}" base_ref=development ref_name=14/merge repo_owner=John
+// Test command -  npm run build-env secrets="{\n' +'  CLOUDFLARE_API_TOKEN: ***,\n' +'  CLOUDFLARE_ACCOUNT_ID: ***,\n' +'  SNYK_TOKEN: ***,\n' +'  github_token: ***,\n' +'  TURSO_AUTH_TOKEN_PROD: ***,' +'  TURSO_AUTH_TOKEN_DEV: ***' +'}" base_ref=development ref_name=14/merge repo_owner=John
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -56,7 +56,6 @@ const appVersion = require('../package.json').version;
  * @returns {void}
  */
 export default function createENV(args: EnvValues, nextConfig: EnvValues): void {
-  console.log(args);
   /**
    * Validate the command line arguments and the Next.js configuration object to make
    * sure that the required keys are present and the environment variables passed
@@ -194,8 +193,7 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * an object where the keys are the secret names and the values are the secret
    * values.
    */
-  const stringifiedSecrets = JSON.stringify(args.secrets as EnvValues);
-  const parsedSecrets = JSON.parse(stringifiedSecrets);
+  const parsedSecrets = args.secrets as EnvValues;
 
   /**
    * Check if any of the secrets passed in the command line arguments are not
