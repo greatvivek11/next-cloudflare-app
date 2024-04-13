@@ -129,8 +129,6 @@ jobs:
             else
             echo 'deployment_url=https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
           fi
-      - name: Build App
-        run: npm run build
       - name: Run Playwright tests
         run: npx playwright test
         env:
