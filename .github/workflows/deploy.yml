@@ -97,12 +97,18 @@ jobs:
         run: echo "new tag $NEW_TAG"
         env:
           NEW_TAG: ${{ steps.version-bump.outputs.newTag }}
-      - name: Upload build
+      - name: Upload Vercel build
         uses: actions/upload-artifact@v4
         with:
-          name: build
+          name: vercel
           path: ".vercel/output/static"
-          retention-days: 7
+          retention-days: 1
+      - name: Upload Next build
+        uses: actions/upload-artifact@v4
+        with:
+          name: next
+          path: ".next"
+          retention-days: 1
   playwright:
     name: Playwright
     runs-on: ubuntu-latest
@@ -129,6 +135,11 @@ jobs:
             else
             echo 'deployment_url=https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
           fi
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: next
+          path: ".next"
       - name: Run Playwright tests
         run: npx playwright test
         env:
@@ -154,7 +165,7 @@ jobs:
       - name: Download build
         uses: actions/download-artifact@v4
         with:
-          name: build
+          name: vercel
           path: ".vercel/output/static"
       - name: npm install
         run: npm install
