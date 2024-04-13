@@ -19,7 +19,7 @@
     "biome": "biome check ./app",
     "tsc": "tsc --noEmit",
     "code-check": "tsx lib/check.ts",
-    "build-env": "tsx lib/create.env.ts",
+    "build-env": "NODE_ENV=development tsx lib/create.env.ts",
     "export-env": "export $(cat .env.local | xargs)",
     "test:e2e": "playwright test",
     "test": "NODE_ENV=test jest --coverage --ci --reporters=default --reporters=jest-junit",
@@ -31,7 +31,8 @@
     "jotai": "^2.7.2",
     "next": "14.1.0",
     "react": "^18",
-    "react-dom": "^18"
+    "react-dom": "^18",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
     "@biomejs/biome": "1.6.3",
