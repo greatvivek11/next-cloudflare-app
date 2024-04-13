@@ -10,6 +10,7 @@ env:
   vars: ${{ toJson(vars) }}
   secrets: ${{ toJson(secrets) }}
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  BASE_URL: next-cloudflare-app-d04.pages.dev
 
 jobs:
   deploy:
@@ -126,15 +127,6 @@ jobs:
         run: npm install
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
-      - name: Output deployment url
-        id: deployment_url
-        run: |
-          if [[ -z "${{ github.base_ref }}" ]]
-            then
-            echo 'deployment_url=https://next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
-            else
-            echo 'deployment_url=https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
-          fi
       - name: Download build
         uses: actions/download-artifact@v4
         with:
@@ -143,7 +135,7 @@ jobs:
       - name: Run Playwright tests
         run: npx playwright test
         env:
-          PLAYWRIGHT_TEST_BASE_URL: ${{ steps.deployment_url.outputs.deployment_url }}
+          PLAYWRIGHT_TEST_BASE_URL: https://${{ github.base_ref }}.${{ env.BASE_URL }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -155,24 +147,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: deploy
+    if: github.event_name == 'pull_request' || github.ref_name == 'main'
+    env:
+        LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
       - name: Use Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: "npm"
-      - name: Download build
-        uses: actions/download-artifact@v4
-        with:
-          name: vercel
-          path: ".vercel/output/static"
-      - name: npm install
-        run: npm install
-      - name: run Lighthouse CI
+      - name: Install dependencies
         run: |
-          npm install -g @lhci/cli@0.12.x 
-          npm install puppeteer
-          lhci autorun
-        env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+            npm install -g @lhci/cli@0.12.x
+            npm install puppeteer
+      - name: run Lighthouse CI on PR
+        if: github.event_name == 'pull_request'
+        run: lhci autorun autorun --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }} --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }}/customers
+      - name: run Lighthouse CI on main
+        if: github.ref_name == 'main'
+        run: lhci autorun --colect.url=https://${{ env.BASE_URL }} --colect.url=https://${{ env.BASE_URL }}/customers

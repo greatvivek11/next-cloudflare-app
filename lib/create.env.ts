@@ -160,23 +160,18 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * error.
    */
   const missingKeys = ['secrets', 'base_ref', 'ref_name', 'repo_owner'].filter((key) => !(key in args));
-  if (missingKeys.length > 0) {
+  if (missingKeys.length > 0)
     throw new Error(
       `Required configurations not passed from command npm run build-env. Missing keys are: ${missingKeys.join(', ')}`
     );
-  }
 
   /**
    * Check if any of the environment variables passed from the command line arguments
    * is null. If any of them are null, throw an error.
    */
-  if (Object.values(args).some((k) => k === 'null')) {
-    throw new Error(
-      `Null values passed in command npm run env. Null keys are: ${Object.keys(args)
-        .filter((k) => args[k] === 'null')
-        .join(', ')}`
-    );
-  }
+  const missingValues = ['secrets', 'ref_name', 'repo_owner'].filter((k) => args[k] === 'null');
+  if (missingValues.length > 0)
+    throw new Error(`Null values passed in command npm run build-env. Null values are: ${missingValues}`);
 
   // Parse ENV from commit type - PREVIEW, DEV, PROD
   const ENV =
@@ -192,14 +187,14 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * values.
    */
   const parsedSecrets = (args.secrets as string)
-  .split('\n')
-  .slice(1, -1)
-  .map((s) => (s.includes(',') ? s.replace(',', '').trim() : s.trim()))
-  .reduce((acc: EnvValues, curr) => {
-    const [key, value] = curr.split(':');
-    if (key && value) acc[key] = value;
-    return acc;
-  }, {});
+    .split('\n')
+    .slice(1, -1)
+    .map((s) => (s.includes(',') ? s.replace(',', '').trim() : s.trim()))
+    .reduce((acc: EnvValues, curr) => {
+      const [key, value] = curr.split(':');
+      if (key && value) acc[key] = value;
+      return acc;
+    }, {});
 
   /**
    * Check if any of the secrets passed in the command line arguments are not
@@ -237,7 +232,7 @@ if (process.env.NODE_ENV === 'development') {
 } else if (process.env.NODE_ENV !== 'test') {
   const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
     const [key, value] = arg.split('=');
-    if (key && value) acc[key] = value;
+    if (key) acc[key] = value ?? 'null';
     return acc;
   }, {});
 
