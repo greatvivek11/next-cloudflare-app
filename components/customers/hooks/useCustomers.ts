@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Customer } from '../Customer';
 import { UpdateCustomer } from '../action';
 
 export type EditCustomerFlag = {
