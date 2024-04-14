@@ -1,7 +1,7 @@
 import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import * as schema from './schema';
-import GlobalEnv from '@/lib/env.config';
+import {env as GlobalEnv} from '@/next.config';
 
 const client = createClient({
   url: GlobalEnv.TURSO_CONNECTION_URL,

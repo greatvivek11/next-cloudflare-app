@@ -1,4 +1,4 @@
-import GlobalEnv from '@/lib/env.config';
+import { env as GlobalEnv } from '@/next.config';
 import Link from 'next/link';
 import { Route_Customers } from './constants';
 

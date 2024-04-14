@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import type { Config } from 'drizzle-kit';
-import GlobalEnv from './lib/env.config';
+import { env as GlobalEnv } from '@/next.config';
 
 export default {
   schema: './src/db/schema.ts',
