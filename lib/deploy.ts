@@ -1,7 +1,7 @@
 //Test command --> "deploy": "npx tsx lib/deploy.ts base_ref=development head_ref=feature/ui ref_name=feature/ui sha=2y3r892yr382y3 message=Deploying... | /bin/bash ",
 
 import { exec } from 'node:child_process';
-import type { EnvValues } from './create.env';
+import type { KVPair } from './create.env';
 
 /**
  * Generates the deployment command and executes it.
@@ -41,7 +41,7 @@ export default function generateDeployCommand({
 }
 
 if (process.env.NODE_ENV !== 'test') {
-  const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
+  const args = process.argv.slice(2).reduce((acc: KVPair, arg) => {
     const [key, value] = arg.split('=');
     if (key && value) acc[key] = value;
     return acc;

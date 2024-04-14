@@ -5,8 +5,8 @@
       "dom.iterable",
       "esnext"
     ],
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "removeComments": true,
     "preserveConstEnums": true,
@@ -54,15 +54,12 @@
     ]
   },
   "exclude": [
-    "./out/**/*",
-    "./node_modules/**/*"
+    "node_modules"
   ],
   "include": [
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".storybook/*.ts",
-    ".next/types/**/*.ts",
-    "src/libs/Env.mjs"
+    ".next/types/**/*.ts"
   ]
 }

@@ -11,6 +11,7 @@ env:
   secrets: ${{ toJson(secrets) }}
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   BASE_URL: next-cloudflare-app-d04.pages.dev
+  GIT_HASH: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   deploy:
@@ -149,8 +150,9 @@ jobs:
     needs: deploy
     if: github.event_name == 'pull_request' || github.ref_name == 'main'
     env:
-        LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+      LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
     steps:
+      - uses: actions/checkout@v4
       - name: Use Node.js 20
         uses: actions/setup-node@v4
         with:
@@ -158,8 +160,8 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: |
-            npm install -g @lhci/cli@0.12.x
-            npm install puppeteer
+          npm install -g @lhci/cli@0.12.x
+          npm install puppeteer
       - name: run Lighthouse CI on PR
         if: github.event_name == 'pull_request'
         run: lhci autorun autorun --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }} --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }}/customers

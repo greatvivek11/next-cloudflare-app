@@ -31,8 +31,7 @@
     "jotai": "^2.7.2",
     "next": "14.1.0",
     "react": "^18",
-    "react-dom": "^18",
-    "zod": "^3.22.4"
+    "react-dom": "^18"
   },
   "devDependencies": {
     "@biomejs/biome": "1.6.3",
@@ -80,7 +79,8 @@
     "typescript": "^5.4.0",
     "vercel": "^33.5.3",
     "wrangler": "^3.32.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "@next/bundle-analyzer": "^14.2.1"
   },
   "jest-junit": {
     "outputDirectory": "reports",

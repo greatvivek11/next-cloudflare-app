@@ -17,7 +17,8 @@
 1. Client/Server components confusion.
 2. Steep learning curve (2-3 months).
 3. Runs on Node. No support for Bun yet!
-
+4. Can't use Node API's on Edge runtime routes. [Unsupported APIs](https://nextjs.org/docs/app/api-reference/edge#unsupported-apis)
+****
 ## Render modes
 
 ### Client Side
