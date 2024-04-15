@@ -75,7 +75,7 @@ export default function createENV(args: KVPair, nextConfig: KVPair): void {
    * Write the environment variables to a file called `.env` in the project root
    * directory.
    */
-  writeFileSync('./.env', envContent);
+  if (process.env.NODE_ENV !== 'test') writeFileSync('./.env', envContent);
 }
 
 /**
@@ -231,7 +231,7 @@ if (process.env.NODE_ENV === 'development') {
     .join('\n');
 
   writeFileSync('./.env.local', envContent);
-} else if (process.env.NODE_ENV !== 'test') {
+} else if (process.env.NODE_ENV === 'production') {
   const args = process.argv.slice(2).reduce((acc: KVPair, arg) => {
     const [key, value] = arg.split('=');
     if (key) acc[key] = value ?? 'null';

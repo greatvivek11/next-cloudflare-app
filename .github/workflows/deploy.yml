@@ -49,19 +49,6 @@ jobs:
             repo_owner="${{ github.repository_owner }}"
       - name: Build App
         run: npm run pages:build
-      - name: Jest test
-        run: npm run test
-      - name: Test Report
-        if: success() || failure() # run this step even if previous step failed
-        uses: dorny/test-reporter@v1
-        with:
-          name: JEST Tests # Name of the check run which will be created
-          path: "./reports/*.xml" # Path to test results
-          reporter: jest-junit # Format of test results
-          artifact: test-results
-          fail-on-empty: false
-          fail-on-error: false
-          working-directory: "."
       - name: Deploy
         run: |
           npm run deploy \
@@ -83,7 +70,7 @@ jobs:
       - name: Apply migrations and seed DB
         if: steps.filter.outputs.src == 'true'
         run: npm run migrations
-      - name: "Automated Version Bump"
+      - name: Automated Version Bump
         if: github.event_name == 'push' && github.ref_name == 'development'
         id: version-bump
         uses: "phips28/gh-action-bump-version@master"
@@ -95,16 +82,23 @@ jobs:
           major-wording: "MAJOR,cut-major"
           patch-wording: "patch,fixes,fix,fixed"
           rc-wording: "RELEASE,alpha,beta"
-      - name: "Output Step"
+      - name: Output Step
         run: echo "new tag $NEW_TAG"
         env:
           NEW_TAG: ${{ steps.version-bump.outputs.newTag }}
-      - name: Upload Vercel build
-        uses: actions/upload-artifact@v4
+      - name: Jest test
+        run: npm run test
+      - name: Test Report
+        if: success() || failure() # run this step even if previous step failed
+        uses: dorny/test-reporter@v1
         with:
-          name: vercel
-          path: ".vercel/output/static"
-          retention-days: 1
+          name: JEST Tests # Name of the check run which will be created
+          path: "./reports/*.xml" # Path to test results
+          reporter: jest-junit # Format of test results
+          artifact: test-results
+          fail-on-empty: false
+          fail-on-error: false
+          working-directory: "."
       - name: Upload Next build
         uses: actions/upload-artifact@v4
         with:
