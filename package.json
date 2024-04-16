@@ -5,8 +5,9 @@
   "author": "Vivek Kaushik",
   "license": "MIT",
   "scripts": {
+    "build-env": " NODE_ENV=development tsx lib/create.env.ts",
     "predev": "npm-run-all biome tsc code-check build-env",
-    "dev": "NODE_ENV=development next dev --turbo",
+    "dev": "next dev --turbo",
     "prebuild": "npm-run-all biome tsc code-check",
     "build": "next build",
     "start": "next start",
@@ -19,7 +20,6 @@
     "biome": "biome check ./app",
     "tsc": "tsc --noEmit",
     "code-check": "tsx lib/check.ts",
-    "build-env": "NODE_ENV=development tsx lib/create.env.ts",
     "export-env": "export $(cat .env | xargs)",
     "test:e2e": "playwright test",
     "test": "NODE_ENV=test jest --coverage --ci --reporters=default --reporters=jest-junit",
