@@ -5,6 +5,7 @@
   "author": "Vivek Kaushik",
   "license": "MIT",
   "scripts": {
+    "build-env": " NODE_ENV=development tsx lib/create.env.ts",
     "predev": "npm-run-all biome tsc code-check build-env",
     "dev": "next dev --turbo",
     "prebuild": "npm-run-all biome tsc code-check",
@@ -19,8 +20,7 @@
     "biome": "biome check ./app",
     "tsc": "tsc --noEmit",
     "code-check": "tsx lib/check.ts",
-    "build-env": "NODE_ENV=development tsx lib/create.env.ts",
-    "export-env": "export $(cat .env.local | xargs)",
+    "export-env": "export $(cat .env | xargs)",
     "test:e2e": "playwright test",
     "test": "NODE_ENV=test jest --coverage --ci --reporters=default --reporters=jest-junit",
     "vs:extensions": "tsx json5 .vscode/extensions.json | tsx json-cli-tool --path=recommendations --output=newline | xargs -L 1 code --install-extension"
@@ -31,8 +31,7 @@
     "jotai": "^2.7.2",
     "next": "14.1.0",
     "react": "^18",
-    "react-dom": "^18",
-    "zod": "^3.22.4"
+    "react-dom": "^18"
   },
   "devDependencies": {
     "@biomejs/biome": "1.6.3",
@@ -80,7 +79,8 @@
     "typescript": "^5.4.0",
     "vercel": "^33.5.3",
     "wrangler": "^3.32.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "@next/bundle-analyzer": "^14.2.1"
   },
   "jest-junit": {
     "outputDirectory": "reports",

@@ -10,6 +10,8 @@ env:
   vars: ${{ toJson(vars) }}
   secrets: ${{ toJson(secrets) }}
   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  BASE_URL: next-cloudflare-app-d04.pages.dev
+  GIT_HASH: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   deploy:
@@ -47,19 +49,6 @@ jobs:
             repo_owner="${{ github.repository_owner }}"
       - name: Build App
         run: npm run pages:build
-      - name: Jest test
-        run: npm run test
-      - name: Test Report
-        if: success() || failure() # run this step even if previous step failed
-        uses: dorny/test-reporter@v1
-        with:
-          name: JEST Tests # Name of the check run which will be created
-          path: "./reports/*.xml" # Path to test results
-          reporter: jest-junit # Format of test results
-          artifact: test-results
-          fail-on-empty: false
-          fail-on-error: false
-          working-directory: "."
       - name: Deploy
         run: |
           npm run deploy \
@@ -81,7 +70,7 @@ jobs:
       - name: Apply migrations and seed DB
         if: steps.filter.outputs.src == 'true'
         run: npm run migrations
-      - name: "Automated Version Bump"
+      - name: Automated Version Bump
         if: github.event_name == 'push' && github.ref_name == 'development'
         id: version-bump
         uses: "phips28/gh-action-bump-version@master"
@@ -93,21 +82,34 @@ jobs:
           major-wording: "MAJOR,cut-major"
           patch-wording: "patch,fixes,fix,fixed"
           rc-wording: "RELEASE,alpha,beta"
-      - name: "Output Step"
+      - name: Output Step
         run: echo "new tag $NEW_TAG"
         env:
           NEW_TAG: ${{ steps.version-bump.outputs.newTag }}
-      - name: Upload Vercel build
-        uses: actions/upload-artifact@v4
+      - name: Jest test
+        run: npm run test
+      - name: Test Report
+        if: success() || failure() # run this step even if previous step failed
+        uses: dorny/test-reporter@v1
         with:
-          name: vercel
-          path: ".vercel/output/static"
-          retention-days: 1
+          name: JEST Tests # Name of the check run which will be created
+          path: "./reports/*.xml" # Path to test results
+          reporter: jest-junit # Format of test results
+          artifact: test-results
+          fail-on-empty: false
+          fail-on-error: false
+          working-directory: "."
       - name: Upload Next build
         uses: actions/upload-artifact@v4
         with:
           name: next
           path: ".next"
+          retention-days: 1
+      - name: Upload Vercel build
+        uses: actions/upload-artifact@v4
+        with:
+          name: vercel
+          path: ".vercel/output/static"
           retention-days: 1
   playwright:
     name: Playwright
@@ -126,15 +128,6 @@ jobs:
         run: npm install
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
-      - name: Output deployment url
-        id: deployment_url
-        run: |
-          if [[ -z "${{ github.base_ref }}" ]]
-            then
-            echo 'deployment_url=https://next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
-            else
-            echo 'deployment_url=https://${{ github.base_ref }}.next-cloudflare-app-d04.pages.dev' >> $GITHUB_OUTPUT
-          fi
       - name: Download build
         uses: actions/download-artifact@v4
         with:
@@ -143,7 +136,7 @@ jobs:
       - name: Run Playwright tests
         run: npx playwright test
         env:
-          PLAYWRIGHT_TEST_BASE_URL: ${{ steps.deployment_url.outputs.deployment_url }}
+          PLAYWRIGHT_TEST_BASE_URL: https://${{ github.base_ref }}.${{ env.BASE_URL }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -155,6 +148,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: deploy
+    if: github.event_name == 'pull_request' || github.ref_name == 'main'
+    env:
+      LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js 20
@@ -169,10 +165,13 @@ jobs:
           path: ".vercel/output/static"
       - name: npm install
         run: npm install
-      - name: run Lighthouse CI
+      - name: Install dependencies
         run: |
-          npm install -g @lhci/cli@0.12.x 
+          npm install -g @lhci/cli@0.12.x
           npm install puppeteer
-          lhci autorun
-        env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+      - name: run Lighthouse CI on PR
+        if: github.event_name == 'pull_request'
+        run: lhci autorun --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }} --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }}/customers
+      - name: run Lighthouse CI on main
+        if: github.ref_name == 'main'
+        run: lhci autorun --colect.url=https://${{ env.BASE_URL }} --colect.url=https://${{ env.BASE_URL }}/customers

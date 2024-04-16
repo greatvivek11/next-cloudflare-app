@@ -1,10 +1,11 @@
 // Test command -  npx tsx lib/create.env.ts secrets: "{\n' +'  CLOUDFLARE_ACCOUNT_ID: ***,\n' +'  SNYK_TOKEN: ***,\n' +'  CLOUDFLARE_API_TOKEN: ***,\n' +'  TURSO_AUTH_TOKEN_DEV: ***' +'  github_token: ***,\n' +'  TURSO_AUTH_TOKEN_PROD: ***' +'}",base_ref: 'development',ref_name: '14/merge',repo_owner: 'greatvivek11'
 
+import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// The EnvValues interface defines an object where the keys are strings and the values are also strings.
-export type EnvValues = {
-  [key: string]: string | EnvValues;
+// The KVPair interface defines an object where the keys are strings and the values are also strings.
+export type KVPair = {
+  [key: string]: string | KVPair;
 } & object;
 
 export enum EnvKey {
@@ -51,11 +52,11 @@ const appVersion = require('../package.json').version;
  * arguments, `package.json` and `next.config.js` and write them to a file called
  * `.env` in the project root directory.
  *
- * @param {EnvValues} args The command line arguments to be used as environment variables.
- * @param {EnvValues} nextConfig The Next.js configuration object.
+ * @param {KVPair} args The command line arguments to be used as environment variables.
+ * @param {KVPair} nextConfig The Next.js configuration object.
  * @returns {void}
  */
-export default function createENV(args: EnvValues, nextConfig: EnvValues): void {
+export default function createENV(args: KVPair, nextConfig: KVPair): void {
   /**
    * Validate the command line arguments and the Next.js configuration object to make
    * sure that the required keys are present and the environment variables passed
@@ -74,7 +75,7 @@ export default function createENV(args: EnvValues, nextConfig: EnvValues): void 
    * Write the environment variables to a file called `.env` in the project root
    * directory.
    */
-  writeFileSync('./.env', envContent);
+  if (process.env.NODE_ENV !== 'test') writeFileSync('./.env', envContent);
 }
 
 /**
@@ -84,18 +85,18 @@ export default function createENV(args: EnvValues, nextConfig: EnvValues): void 
  * variables.
  *
  * @param {EnvKey} ENV The environment key defined in the command line arguments.
- * @param {EnvValues} nextConfig The Next.js configuration object.
- * @param {EnvValues} args The command line arguments to be used as environment variables.
- * @param {EnvValues} parsedSecrets The secrets defined in the `next.config.js` file.
+ * @param {KVPair} nextConfig The Next.js configuration object.
+ * @param {KVPair} args The command line arguments to be used as environment variables.
+ * @param {KVPair} parsedSecrets The secrets defined in the `next.config.js` file.
  * @returns {string} A string of environment variables in the format of `key=value`
  *    separated by newlines.
  */
-function createEnvConfig(ENV: EnvKey, nextConfig: EnvValues, args: EnvValues, parsedSecrets: EnvValues): string {
+function createEnvConfig(ENV: EnvKey, nextConfig: KVPair, args: KVPair, parsedSecrets: KVPair): string {
   // Create an object of environment variables based on the values passed in the
   // command line arguments object. Add the version of the application from the
   // `package.json` file to the environment variables.
 
-  const env: EnvValues = {
+  const env: KVPair = {
     // The environment key defined in the command line arguments.
     ENV: ENV,
     // The version of the application from the `package.json` file.
@@ -106,7 +107,7 @@ function createEnvConfig(ENV: EnvKey, nextConfig: EnvValues, args: EnvValues, pa
    * Add the environment variables from the `next.config.js` file to the environment
    * variables.
    */
-  for (const key of Object.keys(nextConfig.env as EnvValues)) {
+  for (const key of Object.keys(nextConfig.env as KVPair)) {
     // If the environment variable is defined in the command line arguments, use
     // that value. Otherwise, if the key is `TURSO_CONNECTION_URL`, create a Turso
     // SQL connection URL based on the environment key and the repository owner
@@ -144,39 +145,34 @@ function createEnvConfig(ENV: EnvKey, nextConfig: EnvValues, args: EnvValues, pa
 /**
  * Validate the command line arguments passed to the `npm run env` script.
  *
- * @param {EnvValues} args The command line arguments object passed to the `npm
+ * @param {KVPair} args The command line arguments object passed to the `npm
  *    run env` script.
- * @param {EnvValues} nextConfig The Next.js configuration object.
+ * @param {KVPair} nextConfig The Next.js configuration object.
  * @returns {object} An object containing the `ENV` key and the `parsedSecrets`
  *    key. The `ENV` key is the environment key defined in the command line
  *    arguments while the `parsedSecrets` key is an object where the keys are the
  *    secret names and the values are the secret values passed in the command
  *    line arguments.
  */
-function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; parsedSecrets: EnvValues } {
+function validateArgs(args: KVPair, nextConfig: KVPair): { ENV: EnvKey; parsedSecrets: KVPair } {
   /**
    * Check if the required keys for creating the environment variables are present
    * in the command line arguments object. If any of them are missing, throw an
    * error.
    */
   const missingKeys = ['secrets', 'base_ref', 'ref_name', 'repo_owner'].filter((key) => !(key in args));
-  if (missingKeys.length > 0) {
+  if (missingKeys.length > 0)
     throw new Error(
       `Required configurations not passed from command npm run build-env. Missing keys are: ${missingKeys.join(', ')}`
     );
-  }
 
   /**
    * Check if any of the environment variables passed from the command line arguments
    * is null. If any of them are null, throw an error.
    */
-  if (Object.values(args).some((k) => k === 'null')) {
-    throw new Error(
-      `Null values passed in command npm run env. Null keys are: ${Object.keys(args)
-        .filter((k) => args[k] === 'null')
-        .join(', ')}`
-    );
-  }
+  const missingValues = ['secrets', 'ref_name', 'repo_owner'].filter((k) => args[k] === 'null');
+  if (missingValues.length > 0)
+    throw new Error(`Null values passed in command npm run build-env. Null values are: ${missingValues}`);
 
   // Parse ENV from commit type - PREVIEW, DEV, PROD
   const ENV =
@@ -192,14 +188,14 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
    * values.
    */
   const parsedSecrets = (args.secrets as string)
-  .split('\n')
-  .slice(1, -1)
-  .map((s) => (s.includes(',') ? s.replace(',', '').trim() : s.trim()))
-  .reduce((acc: EnvValues, curr) => {
-    const [key, value] = curr.split(':');
-    if (key && value) acc[key] = value;
-    return acc;
-  }, {});
+    .split('\n')
+    .slice(1, -1)
+    .map((s) => (s.includes(',') ? s.replace(',', '').trim() : s.trim()))
+    .reduce((acc: KVPair, curr) => {
+      const [key, value] = curr.split(':');
+      if (key && value) acc[key.trim()] = value.trim();
+      return acc;
+    }, {});
 
   /**
    * Check if any of the secrets passed in the command line arguments are not
@@ -209,7 +205,7 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
   const missingSecrets = Object.keys(parsedSecrets)
     .map((ps) => ps.replace(`_${ENV}`, ''))
     .filter((ps, index, array) => array.indexOf(ps) === index)
-    .filter((ps) => !Object.keys(nextConfig.env as EnvValues).includes(ps));
+    .filter((ps) => !Object.keys(nextConfig.env as KVPair).includes(ps));
   if (missingSecrets.length > 0) {
     console.error(`Missing Github secrets in next.config.js: ${missingSecrets.join(', ')}`);
     // Optionally throw an error if next.config.js doesn't match your GH secrets
@@ -219,12 +215,13 @@ function validateArgs(args: EnvValues, nextConfig: EnvValues): { ENV: EnvKey; pa
 }
 
 if (process.env.NODE_ENV === 'development') {
-  const env = {} as EnvValues;
+  const env = {} as KVPair;
   const file = readFileSync('.env.local', 'utf8');
   for (const line of file.split('\n')) {
     const [key, value] = line.split('=');
     if (key && value) {
       if (key === 'VERSION') env[key] = appVersion;
+      else if (key === 'GIT_HASH') env[key] = randomUUID();
       else env[key] = value;
     }
   }
@@ -235,9 +232,10 @@ if (process.env.NODE_ENV === 'development') {
 
   writeFileSync('./.env.local', envContent);
 } else if (process.env.NODE_ENV !== 'test') {
-  const args = process.argv.slice(2).reduce((acc: EnvValues, arg) => {
+  /* NODE_ENV is 'undefined' by default in GH actions.*/
+  const args = process.argv.slice(2).reduce((acc: KVPair, arg) => {
     const [key, value] = arg.split('=');
-    if (key && value) acc[key] = value;
+    if (key) acc[key] = value ?? 'null';
     return acc;
   }, {});
 

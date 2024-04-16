@@ -66,5 +66,6 @@
     "editor.defaultFormatter": "foxundermoon.shell-format"
   },
   "vscode-edge-devtools.browserFlavor": "Default",
-  "vscode-edge-devtools.defaultUrl": "http:localhost:3000"
+  "vscode-edge-devtools.defaultUrl": "http:localhost:3000",
+  "terminal.explorerKind": "integrated"
 }
