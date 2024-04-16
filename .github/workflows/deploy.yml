@@ -105,6 +105,12 @@ jobs:
           name: next
           path: ".next"
           retention-days: 1
+      - name: Upload Vercel build
+        uses: actions/upload-artifact@v4
+        with:
+          name: vercel
+          path: ".vercel/output/static"
+          retention-days: 1
   playwright:
     name: Playwright
     runs-on: ubuntu-latest
@@ -152,13 +158,20 @@ jobs:
         with:
           node-version: 20
           cache: "npm"
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: vercel
+          path: ".vercel/output/static"
+      - name: npm install
+        run: npm install
       - name: Install dependencies
         run: |
           npm install -g @lhci/cli@0.12.x
           npm install puppeteer
       - name: run Lighthouse CI on PR
         if: github.event_name == 'pull_request'
-        run: lhci autorun autorun --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }} --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }}/customers
+        run: lhci autorun --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }} --colect.url=https://${{ github.base_ref }}.${{ env.BASE_URL }}/customers
       - name: run Lighthouse CI on main
         if: github.ref_name == 'main'
         run: lhci autorun --colect.url=https://${{ env.BASE_URL }} --colect.url=https://${{ env.BASE_URL }}/customers
