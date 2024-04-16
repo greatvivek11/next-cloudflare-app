@@ -1,0 +1,142 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "tsx",
+            "type": "node",
+            "request": "launch",
+            "program": "${file}",
+            "runtimeExecutable": "${workspaceFolder}/node_modules/.bin/tsx",
+            "console": "integratedTerminal",
+            "internalConsoleOptions": "neverOpen",
+            "skipFiles": [
+                "<node_internals>/**",
+                "${workspaceFolder}/node_modules/**"
+            ]
+        },
+        {
+            "type": "msedge",
+            "name": "Launch Microsoft Edge",
+            "request": "launch",
+            "cleanUp": "wholeBrowser",
+            "runtimeArgs": [
+                "--remote-debugging-port=9222"
+            ],
+            "cascadeTerminateToConfigurations": [
+                "Launch Next.js app",
+                "Open Edge DevTools"
+            ],
+            "url": "http:localhost:3000",
+            "presentation": {
+                "hidden": true
+            },
+            "internalConsoleOptions": "openOnFirstSessionStart"
+        },
+        {
+            "type": "chrome",
+            "name": "Launch Brave",
+            "request": "launch",
+            "cleanUp": "wholeBrowser",
+            "runtimeExecutable": "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+            "cascadeTerminateToConfigurations": [
+                "Next.js: debug full stack",
+                "Open Edge DevTools"
+            ],
+            "userDataDir": true,
+            "url": "http:localhost:3000",
+            "presentation": {
+                "hidden": true
+            },
+            "internalConsoleOptions": "openOnFirstSessionStart"
+        },
+        {
+            "name": "Next.js: debug full stack",
+            "request": "launch",
+            "type": "node",
+            "runtimeArgs": [
+                "--inspect"
+            ],
+            "autoAttachChildProcesses": true,
+            "program": "${workspaceFolder}/node_modules/.bin/next",
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "internalConsoleOptions": "openOnSessionStart",
+            "console": "internalConsole",
+            "presentation": {
+                "hidden": true
+            }
+        },
+        {
+            "name": "Next.js: debug full stack - headless",
+            "request": "launch",
+            "type": "node-terminal",
+            "command": "${workspaceFolder}/node_modules/.bin/next dev",
+            "env": {
+                "NODE_ENV": "development",
+                "NODE_OPTIONS": "--inspect"
+            },
+            "skipFiles": [
+                "<node_internals>/**"
+            ],
+            "internalConsoleOptions": "openOnSessionStart",
+            "autoAttachChildProcesses": true,
+            "cascadeTerminateToConfigurations": [
+                "Launch Microsoft Edge in headless mode"
+            ],
+            "presentation": {
+                "hidden": true
+            }
+        },
+        {
+            "type": "msedge",
+            "name": "Launch Microsoft Edge in headless mode",
+            "request": "launch",
+            "runtimeArgs": [
+                "--headless",
+                "--remote-debugging-port=9222"
+            ],
+            "url": "http:localhost:3000",
+            "presentation": {
+                "hidden": true
+            }
+        },
+        {
+            "type": "vscode-edge-devtools.debug",
+            "name": "Open Edge DevTools",
+            "request": "attach",
+            "url": "http:localhost:3000",
+            "presentation": {
+                "hidden": true
+            }
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Launch Edge Headless and attach DevTools",
+            "configurations": [
+                "Launch Microsoft Edge in headless mode",
+                "Open Edge DevTools",
+                "Next.js: debug full stack - headless"
+            ],
+            "stopAll": true
+        },
+        {
+            "name": "Launch Edge and attach DevTools",
+            "configurations": [
+                "Launch Microsoft Edge",
+                "Open Edge DevTools",
+                "Next.js: debug full stack"
+            ],
+            "stopAll": true
+        },
+        {
+            "name": "Brave - NextJS",
+            "configurations": [
+                "Launch Brave",
+                "Next.js: debug full stack"
+            ],
+            "stopAll": true
+        }
+    ]
+}

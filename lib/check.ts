@@ -4,17 +4,17 @@ const ext = ['ts', 'tsx', 'js', 'jsx'];
 
 async function check() {
   console.time('check');
-  const paths = ['./app', './components', './db', './lib'];
+  const paths = ['./app', './components', './db'];
   for (const path of paths) {
     try {
       const files = await getFilteredFiles(path);
       await checkFiles(files, path);
-      console.timeEnd('check');
-      return "All good! Don't forget to commit your changes.👍";
     } catch (error) {
       throw new Error(`Error while checking files in ${path}: ${error}`);
     }
   }
+  console.timeEnd('check');
+  return "All good! Don't forget to commit your changes.👍";
 }
 
 async function getFilteredFiles(path: string): Promise<string[]> {

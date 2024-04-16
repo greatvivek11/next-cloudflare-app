@@ -1,6 +1,5 @@
 'use client';
 import { MdCheck, MdDelete, MdEdit } from 'react-icons/md';
-import type { Customer } from '../Customer';
 import { DeleteCustomer } from '../action';
 import useCustomers from '../hooks/useCustomers';
 

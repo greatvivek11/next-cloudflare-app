@@ -1,0 +1,34 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"script": "vs:extensions",
+			"problemMatcher": [],
+			"label": "npm: vs:extensions",
+			"detail": "Install VS extensions",
+			"runOptions": {
+				"runOn": "folderOpen"
+			},
+			"promptOnClose": false,
+			"presentation": {
+				"echo": false,
+				"reveal": "silent",
+				"focus": false,
+				"close": true
+			}
+		},
+		{
+			"label": "load-local-env-variables",
+			"type": "shell",
+			"command": "source ./.env.local",
+			"presentation": {
+				"echo": false,
+				"reveal": "silent",
+				"focus": false,
+				"clear": true,
+				"close": true
+			}
+		}
+	]
+}
