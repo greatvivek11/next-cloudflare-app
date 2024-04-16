@@ -71,7 +71,6 @@ export default function createENV(args: KVPair, nextConfig: KVPair): void {
    */
   const envContent = createEnvConfig(ENV, nextConfig, args, parsedSecrets);
 
-  console.log(envContent);
   /**
    * Write the environment variables to a file called `.env` in the project root
    * directory.
@@ -194,7 +193,7 @@ function validateArgs(args: KVPair, nextConfig: KVPair): { ENV: EnvKey; parsedSe
     .map((s) => (s.includes(',') ? s.replace(',', '').trim() : s.trim()))
     .reduce((acc: KVPair, curr) => {
       const [key, value] = curr.split(':');
-      if (key && value) acc[key] = value;
+      if (key && value) acc[key.trim()] = value.trim();
       return acc;
     }, {});
 
@@ -234,7 +233,6 @@ if (process.env.NODE_ENV === 'development') {
   writeFileSync('./.env.local', envContent);
 } else if (process.env.NODE_ENV !== 'test') {
   /* NODE_ENV is 'undefined' by default in GH actions.*/
-  console.log(process.env.NODE_ENV);
   const args = process.argv.slice(2).reduce((acc: KVPair, arg) => {
     const [key, value] = arg.split('=');
     if (key) acc[key] = value ?? 'null';
