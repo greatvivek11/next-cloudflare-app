@@ -26,7 +26,7 @@
     "vs:extensions": "tsx json5 .vscode/extensions.json | tsx json-cli-tool --path=recommendations --output=newline | xargs -L 1 code --install-extension"
   },
   "dependencies": {
-    "@libsql/client": "^0.5.6",
+    "@libsql/client": "^0.6.0",
     "drizzle-orm": "^0.29.5",
     "jotai": "^2.7.2",
     "next": "14.1.1",
