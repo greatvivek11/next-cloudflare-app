@@ -29,7 +29,7 @@
     "@libsql/client": "^0.5.6",
     "drizzle-orm": "^0.29.5",
     "jotai": "^2.7.2",
-    "next": "14.1.1",
+    "next": "14.2.7",
     "react": "^18",
     "react-dom": "^18",
     "zod": "^3.22.4"
